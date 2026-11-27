@@ -4,6 +4,7 @@ import {
     type LoginInput,
     type RefreshTokenInput,
     type RegisterInput,
+    type ResetPasswordInput,
 } from './auth.service.js';
 
 @Controller('auth')
@@ -31,5 +32,17 @@ export class AuthController {
     @HttpCode(200)
     logout(@Body() input: RefreshTokenInput) {
         return this.authService.logout(input.refreshToken);
+    }
+
+    @Post('resetPassword')
+    @HttpCode(200)
+    resetPassword(@Body() input: ResetPasswordInput) {
+        return this.authService.resetPassword(input);
+    }
+
+    @Post('recoverPassword')
+    @HttpCode(200)
+    recoverPassword(@Body() input: string) {
+        return this.authService.recoverPassword(input);
     }
 }

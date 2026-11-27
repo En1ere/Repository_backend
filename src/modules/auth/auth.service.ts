@@ -18,6 +18,11 @@ export type RefreshTokenInput = {
     refreshToken: string;
 };
 
+export type ResetPasswordInput = {
+    oldPassword: string;
+    newPassword: string;
+};
+
 type RefreshTokenParts = {
     sessionId: string;
     secret: string;
@@ -86,6 +91,16 @@ export class AuthService {
         );
 
         return { loggedOut: true as const };
+    }
+
+    async recoverPassword(input: string) {
+        // todo
+        return 'todo'
+    }
+
+    async resetPassword(input: ResetPasswordInput) {
+        // todo
+        return 'todo'
     }
 
     private async createTokenPair(user: UserEntity) {
