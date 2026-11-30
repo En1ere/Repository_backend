@@ -23,6 +23,10 @@ export class UsersService {
         }
     }
 
+    getSettingsById(id: string) {
+        return this.usersRepository.findSettingById(id)
+    }
+
     findById(id: string) {
         return this.usersRepository.findById(id);
     }
@@ -78,6 +82,7 @@ export class UsersService {
             id: user.id,
             login: user.login,
             status: user.status,
+            settings: this.getSettingsById(user.id),
             createdAt: user.createdAt.toISOString(),
         };
     }

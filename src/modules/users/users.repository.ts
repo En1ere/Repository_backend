@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { DataSource, QueryFailedError, Repository } from 'typeorm';
 import { AuthCredentialsEntity } from '../auth/entities/authCredentials.entity.js';
 import { UserEntity } from './entities/user.entity.js';
+import {SettingsEntity} from "./entities/settings.entity.js";
 
 type PgError = {
     code?: string;
@@ -29,6 +30,10 @@ export class UsersRepository {
         private readonly repository: Repository<UserEntity>,
         private readonly dataSource: DataSource,
     ) {}
+
+    findSettingById(userId: string) {
+        return this.dataSource.getRepository(SettingsEntity).findOneBy({ userId })
+    }
 
     findById(id: string) {
         return this.repository.findOneBy({ id });
