@@ -8,6 +8,10 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
+import {
+    AUTH_ERRORS,
+    type AuthError,
+} from '../types/auth-errors.js';
 
 export type AccessTokenPayload = {
     sub: string;
@@ -59,33 +63,57 @@ export class JwtAuthGuard implements CanActivate {
         );
 
         if (!match) {
-            throw new UnauthorizedException({
-                code: 'ACCESS_TOKEN_REQUIRED',
-            });
+            throw this.unauthorized(
+                AUTH_ERRORS.ACCESS_TOKEN_REQUIRED,
+            );
         }
 
+        let payload: AccessTokenPayload;
+
         try {
-            const payload =
+            payload =
                 await this.jwtService.verifyAsync<AccessTokenPayload>(
                     match[1],
                 );
-
+        } catch (error) {
             if (
-                payload.typ !== 'access' ||
-                !UUID_PATTERN.test(payload.sub)
+                error instanceof Error &&
+                error.name === 'TokenExpiredError'
             ) {
-                throw new Error('Invalid access token payload');
+                throw this.unauthorized(
+                    AUTH_ERRORS.ACCESS_TOKEN_EXPIRED,
+                );
             }
 
-            request.auth = {
-                userId: payload.sub,
-            };
-
-            return true;
-        } catch {
-            throw new UnauthorizedException({
-                code: 'INVALID_ACCESS_TOKEN',
-            });
+            throw this.unauthorized(
+                AUTH_ERRORS.INVALID_ACCESS_TOKEN,
+            );
         }
+
+        if (
+            payload.typ !== 'access' ||
+            !UUID_PATTERN.test(payload.sub)
+        ) {
+            throw this.unauthorized(
+                AUTH_ERRORS.INVALID_ACCESS_TOKEN,
+            );
+        }
+
+        request.auth = {
+            userId: payload.sub,
+        };
+
+        return true;
+    }
+
+    private unauthorized(
+        authError: AuthError,
+    ): UnauthorizedException {
+        return new UnauthorizedException({
+            statusCode: 401,
+            error: 'Unauthorized',
+            code: authError.code,
+            message: authError.message,
+        });
     }
 }
