@@ -122,10 +122,7 @@ export class UsersRepository {
                     userId: user.id
                 })
 
-                return {
-                    ...user,
-                    settings: await this.findSettingById(user.id)
-                };
+                return user;
             });
         } catch (error) {
             if (this.isLoginConflict(error)) {
