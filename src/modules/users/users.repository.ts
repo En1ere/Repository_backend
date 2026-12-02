@@ -41,7 +41,7 @@ export class UsersRepository {
         return this.dataSource.getRepository(SettingsEntity).findOneByOrFail({ userId })
     }
 
-    async updateSettingsByUserInput(input: UpdateSettingsInput) {
+    async updateSettingsByUserInput(userId: string, input: UpdateSettingsInput) {
         const settings = this.dataSource.getRepository(SettingsEntity);
         const changes: UpdateSettingsInput = {};
 

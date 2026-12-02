@@ -23,8 +23,8 @@ export class UsersService {
         }
     }
 
-    async updateSettingsByUserInput(input: UpdateSettingsInput) {
-        return await this.usersRepository.updateSettingsByUserInput(input)
+    async updateSettingsByUserInput(userId: string, input: UpdateSettingsInput) {
+        return await this.usersRepository.updateSettingsByUserInput(userId, input)
     }
 
     async getSettingsById(id: string) {
@@ -74,7 +74,9 @@ export class UsersService {
             throw new NotFoundException({code: 'USERS_NOT_FOUND'})
         }
 
-        return users.map(async user => await this.toPublicUser(user));
+        return Promise.all(
+            users.map((user) => this.toPublicUser(user)),
+        );
     }
 
     private loginAlreadyUsed() {

@@ -2,13 +2,19 @@ import {Body, Controller, Get, Param, Patch} from '@nestjs/common';
 import {UsersService} from "./users.service.js";
 import {PublicUser} from "../auth/types/index.js";
 import type {UpdateSettingsInput} from "./users.repository.js";
+import {CurrentUserId} from "../auth/decorators/current-user-id.decorator.js";
 
 @Controller('users')
 export class UsersController {
     constructor(private readonly usersService: UsersService) {}
 
+    @Get('me')
+    async getMe(@CurrentUserId() userId: string): Promise<PublicUser|null> {
+        return await this.usersService.getPublicUserById(userId);
+    }
+
     @Get(':id')
-    async getMe(@Param('id') id: string): Promise<PublicUser|null> {
+    async getUserById(@Param('id') id: string): Promise<PublicUser|null> {
         return await this.usersService.getPublicUserById(id);
     }
 
@@ -18,7 +24,10 @@ export class UsersController {
     }
 
     @Patch('updateSettings')
-    async updateSettings(@Body() input: UpdateSettingsInput) {
-        return await this.usersService.updateSettingsByUserInput(input);
+    async updateSettings(
+        @CurrentUserId() userId: string,
+        @Body() input: UpdateSettingsInput
+    ) {
+        return await this.usersService.updateSettingsByUserInput(userId, input);
     }
 }
