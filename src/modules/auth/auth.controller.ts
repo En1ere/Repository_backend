@@ -7,6 +7,7 @@ import {
     type ResetPasswordInput,
 } from './auth.service.js';
 import {Public} from "./decorators/public.decorator.js";
+import {CurrentUserId} from "./decorators/current-user-id.decorator.js";
 
 @Controller('auth')
 export class AuthController {
@@ -41,8 +42,11 @@ export class AuthController {
 
     @Post('resetPassword')
     @HttpCode(200)
-    resetPassword(@Body() input: ResetPasswordInput) {
-        return this.authService.resetPassword(input);
+    resetPassword(
+        @CurrentUserId() userId: string,
+        @Body() input: ResetPasswordInput
+    ) {
+        return this.authService.resetPassword(userId, input);
     }
 
     @Post('recoverPassword')

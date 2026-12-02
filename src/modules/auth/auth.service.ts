@@ -98,7 +98,7 @@ export class AuthService {
         return 'todo'
     }
 
-    async resetPassword(input: ResetPasswordInput) {
+    async resetPassword(userId:string, input: ResetPasswordInput) {
         // todo
         return 'todo'
     }

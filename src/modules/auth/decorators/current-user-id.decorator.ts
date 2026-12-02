@@ -3,7 +3,7 @@ import {
     ExecutionContext,
     UnauthorizedException,
 } from '@nestjs/common';
-import {AuthenticatedRequest} from "../guards/jwt-auth.guard.js";
+import type {AuthenticatedRequest} from "../guards/jwt-auth.guard.js";
 
 export const CurrentUserId = createParamDecorator(
     (
