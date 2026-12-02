@@ -6,6 +6,7 @@ import { AuthCredentialsEntity } from '../../modules/auth/entities/authCredentia
 import { PasswordRecoverySecretEntity } from '../../modules/auth/entities/password-recovery-secret.entity.js';
 import { PasswordRecoverySessionEntity } from '../../modules/auth/entities/password-recovery-session.entity.js';
 import { SessionEntity } from '../../modules/auth/entities/session.entity.js';
+import { SettingsEntity } from '../../modules/users/entities/settings.entity.js';
 import { UserEntity } from '../../modules/users/entities/user.entity.js';
 import {
     DATABASE_DATA_VERSION,
@@ -34,6 +35,11 @@ async function main(): Promise<void> {
             .getRepository(UserEntity)
             .createQueryBuilder('user')
             .orderBy('user.id', 'ASC')
+            .getMany();
+        const settings = await manager
+            .getRepository(SettingsEntity)
+            .createQueryBuilder('settings')
+            .orderBy('settings.userId', 'ASC')
             .getMany();
         const authCredentials = await manager
             .getRepository(AuthCredentialsEntity)
@@ -71,6 +77,11 @@ async function main(): Promise<void> {
                 status: user.status,
                 createdAt: user.createdAt.toISOString(),
                 updatedAt: user.updatedAt.toISOString(),
+            })),
+            settings: settings.map((item) => ({
+                userId: item.userId,
+                theme: item.theme,
+                scheme: item.scheme,
             })),
             authCredentials: authCredentials.map((credentials) => ({
                 userId: credentials.userId,
@@ -118,7 +129,7 @@ async function main(): Promise<void> {
         );
         await rename(TEMP_OUTPUT_PATH, OUTPUT_PATH);
         console.log(
-            `Exported a full snapshot (${data.users.length} users, ${data.sessions.length} sessions) to ${OUTPUT_PATH} from ${process.env.DB_NAME} at ${process.env.DB_HOST}`,
+            `Exported a full snapshot (${data.users.length} users, ${data.settings.length} settings, ${data.sessions.length} sessions) to ${OUTPUT_PATH} from ${process.env.DB_NAME} at ${process.env.DB_HOST}`,
         );
     } finally {
         await dataSource.destroy();

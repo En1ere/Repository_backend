@@ -1,6 +1,7 @@
 import { USER_STATUSES, type UserStatus } from '../../modules/users/entities/user.entity.js';
+import { Schemes, Themes } from '../../modules/users/types/index.js';
 
-export const DATABASE_DATA_VERSION = 2 as const;
+export const DATABASE_DATA_VERSION = 3 as const;
 
 export type ExportedUser = {
     id: string;
@@ -13,6 +14,12 @@ export type ExportedUser = {
 export type ExportedAuthCredentials = {
     userId: string;
     passwordHash: string;
+};
+
+export type ExportedSettings = {
+    userId: string;
+    theme: Themes;
+    scheme: Schemes;
 };
 
 export type ExportedSession = {
@@ -50,6 +57,7 @@ export type ExportedPasswordRecoverySession = {
 export type DatabaseData = {
     version: typeof DATABASE_DATA_VERSION;
     users: ExportedUser[];
+    settings: ExportedSettings[];
     authCredentials: ExportedAuthCredentials[];
     sessions: ExportedSession[];
     passwordRecoverySecrets: ExportedPasswordRecoverySecret[];
@@ -69,6 +77,19 @@ export function parseDatabaseData(value: unknown): DatabaseData {
     const users = requiredArray(root.users, 'users').map(parseUser);
     const userIds = uniqueValues(users.map((user) => user.id), 'user id');
     uniqueValues(users.map((user) => user.login), 'user login');
+
+    const settings = requiredArray(root.settings, 'settings').map(
+        (item, index) => parseSettings(item, index, userIds),
+    );
+    const settingsUserIds = uniqueValues(
+        settings.map((item) => item.userId),
+        'settings userId',
+    );
+    for (const userId of userIds) {
+        if (!settingsUserIds.has(userId)) {
+            throw new Error(`Missing settings for user ${userId}`);
+        }
+    }
 
     const authCredentials = requiredArray(
         root.authCredentials,
@@ -110,10 +131,35 @@ export function parseDatabaseData(value: unknown): DatabaseData {
     return {
         version: DATABASE_DATA_VERSION,
         users,
+        settings,
         authCredentials,
         sessions,
         passwordRecoverySecrets,
         passwordRecoverySessions,
+    };
+}
+
+function parseSettings(
+    value: unknown,
+    index: number,
+    userIds: Set<string>,
+): ExportedSettings {
+    const path = `settings[${index}]`;
+    const item = requiredRecord(value, path);
+    const theme = requiredString(item.theme, `${path}.theme`);
+    const scheme = requiredString(item.scheme, `${path}.scheme`);
+
+    if (!Object.values(Themes).includes(theme as Themes)) {
+        throw new Error(`${path}.theme is invalid`);
+    }
+    if (!Object.values(Schemes).includes(scheme as Schemes)) {
+        throw new Error(`${path}.scheme is invalid`);
+    }
+
+    return {
+        userId: requiredUserId(item.userId, `${path}.userId`, userIds),
+        theme: theme as Themes,
+        scheme: scheme as Schemes,
     };
 }
 

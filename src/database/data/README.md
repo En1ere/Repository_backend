@@ -28,7 +28,7 @@ TypeORM schema synchronization once to bootstrap the current entities. As soon
 as migrations exist, they remain the only automatic schema update mechanism.
 
 Both commands refuse remote database hosts and `NODE_ENV=production`. They copy
-all current tables: `User`, `AuthCredentials`, `Session`,
+all current tables: `User`, `SettingsEntity`, `AuthCredentials`, `Session`,
 `PasswordRecoverySecret`, and `PasswordRecoverySession`.
 
 `database-data.json` contains password, session, and recovery hashes. It is

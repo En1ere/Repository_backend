@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "users": [
     {
       "id": "0e1469be-b955-4132-84e8-844e08754969",
@@ -14,6 +14,18 @@
       "status": "active",
       "createdAt": "2026-11-20T05:41:33.370Z",
       "updatedAt": "2026-11-20T05:41:33.370Z"
+    }
+  ],
+  "settings": [
+    {
+      "userId": "0e1469be-b955-4132-84e8-844e08754969",
+      "theme": "dark",
+      "scheme": "ruby"
+    },
+    {
+      "userId": "9fd8f683-a51e-43c6-adf1-db8bc372e005",
+      "theme": "dark",
+      "scheme": "ruby"
     }
   ],
   "authCredentials": [

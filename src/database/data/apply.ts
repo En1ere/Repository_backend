@@ -6,6 +6,7 @@ import { AuthCredentialsEntity } from '../../modules/auth/entities/authCredentia
 import { PasswordRecoverySecretEntity } from '../../modules/auth/entities/password-recovery-secret.entity.js';
 import { PasswordRecoverySessionEntity } from '../../modules/auth/entities/password-recovery-session.entity.js';
 import { SessionEntity } from '../../modules/auth/entities/session.entity.js';
+import { SettingsEntity } from '../../modules/users/entities/settings.entity.js';
 import { UserEntity } from '../../modules/users/entities/user.entity.js';
 import { parseDatabaseData } from './data-format.js';
 import { assertLocalDatabase } from './local-database.js';
@@ -66,6 +67,11 @@ async function main(): Promise<void> {
                 .delete()
                 .from(AuthCredentialsEntity)
                 .execute();
+            await manager
+                .createQueryBuilder()
+                .delete()
+                .from(SettingsEntity)
+                .execute();
             await manager.createQueryBuilder().delete().from(UserEntity).execute();
 
             if (data.users.length > 0) {
@@ -78,6 +84,11 @@ async function main(): Promise<void> {
                         updatedAt: new Date(user.updatedAt),
                     })),
                 );
+            }
+            if (data.settings.length > 0) {
+                await manager
+                    .getRepository(SettingsEntity)
+                    .insert(data.settings);
             }
             if (data.authCredentials.length > 0) {
                 await manager
@@ -126,7 +137,7 @@ async function main(): Promise<void> {
         });
 
         console.log(
-            `Replaced local data with the full snapshot (${data.users.length} users, ${data.sessions.length} sessions) in ${process.env.DB_NAME} at ${process.env.DB_HOST}`,
+            `Replaced local data with the full snapshot (${data.users.length} users, ${data.settings.length} settings, ${data.sessions.length} sessions) in ${process.env.DB_NAME} at ${process.env.DB_HOST}`,
         );
     } finally {
         await dataSource.destroy();
