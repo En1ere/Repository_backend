@@ -5,6 +5,7 @@ import { DataSource, QueryFailedError, Repository } from 'typeorm';
 import { AuthCredentialsEntity } from '../auth/entities/authCredentials.entity.js';
 import { UserEntity } from './entities/user.entity.js';
 import {SettingsEntity} from "./entities/settings.entity.js";
+import {Schemes, Themes} from "./types/index.js";
 
 type PgError = {
     code?: string;
@@ -15,6 +16,11 @@ export type UserForAuth = {
     user: UserEntity;
     passwordHash: string;
 };
+
+export type UpdateSettingsInput = {
+    theme?: Themes,
+    scheme?: Schemes
+}
 
 export class LoginAlreadyUsedError extends Error {
     constructor() {
@@ -32,7 +38,35 @@ export class UsersRepository {
     ) {}
 
     findSettingById(userId: string) {
-        return this.dataSource.getRepository(SettingsEntity).findOneBy({ userId })
+        return this.dataSource.getRepository(SettingsEntity).findOneByOrFail({ userId })
+    }
+
+    async updateSettingsByUserInput(input: UpdateSettingsInput) {
+        const settings = this.dataSource.getRepository(SettingsEntity);
+        const changes: UpdateSettingsInput = {};
+
+        if (input.theme !== undefined) {
+            changes.theme = input.theme;
+        }
+
+        if (input.scheme !== undefined) {
+            changes.scheme = input.scheme;
+        }
+
+        if (Object.keys(changes).length === 0) {
+            return settings.findOneBy({ userId });
+        }
+
+        const result = await settings.update(
+            { userId },
+            changes,
+        );
+
+        if (result.affected !== 1) {
+            return null;
+        }
+
+        return settings.findOneBy({ userId });
     }
 
     findById(id: string) {
@@ -68,9 +102,9 @@ export class UsersRepository {
         try {
             return await this.dataSource.transaction(async (manager) => {
                 const users = manager.getRepository(UserEntity);
-                const credentials = manager.getRepository(
-                    AuthCredentialsEntity,
-                );
+                const credentials = manager.getRepository(AuthCredentialsEntity);
+                const settings = manager.getRepository(SettingsEntity);
+
                 const user = users.create({
                     id: randomUUID(),
                     login,
@@ -78,12 +112,20 @@ export class UsersRepository {
                 });
 
                 await users.save(user);
-                await credentials.save({
+
+                await credentials.insert({
                     userId: user.id,
                     passwordHash,
                 });
 
-                return user;
+                await settings.insert({
+                    userId: user.id
+                })
+
+                return {
+                    ...user,
+                    settings: await this.findSettingById(user.id)
+                };
             });
         } catch (error) {
             if (this.isLoginConflict(error)) {

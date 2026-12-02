@@ -1,6 +1,6 @@
 import {ConflictException, Injectable, NotFoundException} from '@nestjs/common';
 import {
-    LoginAlreadyUsedError,
+    LoginAlreadyUsedError, UpdateSettingsInput,
     UsersRepository,
 } from './users.repository.js';
 import {UserEntity} from "./entities/user.entity.js";
@@ -23,8 +23,12 @@ export class UsersService {
         }
     }
 
-    getSettingsById(id: string) {
-        return this.usersRepository.findSettingById(id)
+    async updateSettingsByUserInput(input: UpdateSettingsInput) {
+        return await this.usersRepository.updateSettingsByUserInput(input)
+    }
+
+    async getSettingsById(id: string) {
+        return await this.usersRepository.findSettingById(id)
     }
 
     findById(id: string) {
@@ -50,7 +54,7 @@ export class UsersService {
             throw new NotFoundException({code: 'USER_NOT_FOUND'})
         }
 
-        return this.toPublicUser(user);
+        return await this.toPublicUser(user);
     }
 
     async getPublicUserById(id: string) {
@@ -60,7 +64,7 @@ export class UsersService {
             throw new NotFoundException({code: 'USER_NOT_FOUND'})
         }
 
-        return this.toPublicUser(user);
+        return await this.toPublicUser(user);
     }
 
     async getAllPublicUsers() {
@@ -70,19 +74,19 @@ export class UsersService {
             throw new NotFoundException({code: 'USERS_NOT_FOUND'})
         }
 
-        return users.map(user => this.toPublicUser(user));
+        return users.map(async user => await this.toPublicUser(user));
     }
 
     private loginAlreadyUsed() {
         return new ConflictException({ code: 'LOGIN_ALREADY_USED' });
     }
 
-    toPublicUser(user: UserEntity) {
+    async toPublicUser(user: UserEntity) {
         return {
             id: user.id,
             login: user.login,
             status: user.status,
-            settings: this.getSettingsById(user.id),
+            settings: await this.getSettingsById(user.id),
             createdAt: user.createdAt.toISOString(),
         };
     }

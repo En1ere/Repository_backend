@@ -11,9 +11,9 @@ export class SettingsEntity {
     @JoinColumn({ name: 'userId', referencedColumnName: 'id' })
     user!: UserEntity;
 
-    @Column({ type: "text", default: () => Themes.DARK })
+    @Column({ type: "text", default: Themes.DARK })
     theme: Themes
 
-    @Column({ type: "text", default: () => Schemes.RUBY })
+    @Column({ type: "text", default: Schemes.RUBY })
     scheme: Schemes
 }
