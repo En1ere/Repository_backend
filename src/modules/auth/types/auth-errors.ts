@@ -13,6 +13,16 @@ export const AUTH_ERRORS = {
         code: 'INVALID_ACCESS_TOKEN',
         message: 'Access token is invalid',
     },
+
+    INVALID_CREDENTIALS: {
+        code: 'INVALID_CREDENTIALS',
+        message: 'Invalid credentials',
+    },
+
+    INVALID_REFRESH_TOKEN: {
+        code: 'INVALID_REFRESH_TOKEN',
+        message: 'Refresh token is invalid',
+    },
 } as const;
 
 export type AuthError = (typeof AUTH_ERRORS)[keyof typeof AUTH_ERRORS];
