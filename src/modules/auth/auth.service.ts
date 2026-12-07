@@ -46,7 +46,7 @@ export class AuthService {
         });
         const user = await this.usersService.create(login, passwordHash);
 
-        return await this.usersService.toPublicUser(user);
+        return await this.usersService.buildCurrentUserResponse(user);
     }
 
     async login(input: LoginInput) {
@@ -128,7 +128,7 @@ export class AuthService {
         refreshSecret: string,
     ) {
         return {
-            user: await this.usersService.toPublicUser(user),
+            user: await this.usersService.buildCurrentUserResponse(user),
             accessToken: await this.jwtService.signAsync({
                 sub: user.id,
                 sid: sessionId,

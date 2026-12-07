@@ -4,6 +4,7 @@ import {
     UsersRepository,
 } from './users.repository.js';
 import {UserEntity} from "./entities/user.entity.js";
+import {toCurrentUserResponse} from "./lib/util.js";
 
 @Injectable()
 export class UsersService {
@@ -54,7 +55,7 @@ export class UsersService {
             throw new NotFoundException({code: 'USER_NOT_FOUND'})
         }
 
-        return await this.toPublicUser(user);
+        return await this.buildCurrentUserResponse(user);
     }
 
     async getPublicUserById(id: string) {
@@ -64,7 +65,7 @@ export class UsersService {
             throw new NotFoundException({code: 'USER_NOT_FOUND'})
         }
 
-        return await this.toPublicUser(user);
+        return await this.buildCurrentUserResponse(user);
     }
 
     async getAllPublicUsers() {
@@ -75,7 +76,7 @@ export class UsersService {
         }
 
         return Promise.all(
-            users.map((user) => this.toPublicUser(user)),
+            users.map((user) => this.buildCurrentUserResponse(user)),
         );
     }
 
@@ -83,13 +84,9 @@ export class UsersService {
         return new ConflictException({ code: 'LOGIN_ALREADY_USED' });
     }
 
-    async toPublicUser(user: UserEntity) {
-        return {
-            id: user.id,
-            login: user.login,
-            status: user.status,
-            settings: await this.getSettingsById(user.id),
-            createdAt: user.createdAt.toISOString(),
-        };
+    async buildCurrentUserResponse(user: UserEntity) {
+        const settings = await this.getSettingsById(user.id);
+
+        return toCurrentUserResponse(user, settings);
     }
 }

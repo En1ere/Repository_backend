@@ -1,0 +1,16 @@
+import {CurrentUserResponse} from "../contracts/current-user.response.js";
+import {SettingsEntity} from "../entities/settings.entity.js";
+import {UserEntity} from "../entities/user.entity.js";
+
+export const toCurrentUserResponse = (user: UserEntity, settings: SettingsEntity): CurrentUserResponse => {
+    return {
+        id: user.id,
+        login: user.login,
+        status: user.status,
+        settings: {
+            theme: settings.theme,
+            scheme: settings.scheme,
+        },
+        createdAt: user.createdAt.toISOString(),
+    };
+}
