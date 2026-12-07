@@ -38,65 +38,48 @@ export class JwtAuthGuard implements CanActivate {
         private readonly reflector: Reflector,
     ) {}
 
-    async canActivate(
-        context: ExecutionContext,
-    ): Promise<boolean> {
-        const isPublic =
-            this.reflector.getAllAndOverride<boolean>(
-                IS_PUBLIC_KEY,
-                [
-                    context.getHandler(),
-                    context.getClass(),
-                ],
-            );
+    async canActivate(context: ExecutionContext): Promise<boolean> {
+        const isPublic = this.reflector.getAllAndOverride<boolean>(
+            IS_PUBLIC_KEY,
+            [
+                context.getHandler(),
+                context.getClass(),
+            ],
+        );
 
         if (isPublic) {
             return true;
         }
 
-        const request =
-            context.switchToHttp().getRequest<AuthenticatedRequest>();
-
+        const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
         const authorization = request.headers.authorization;
-        const match = authorization?.match(
-            /^Bearer\s+([^\s]+)$/i,
-        );
+        const match = authorization?.match(/^Bearer\s+(\S+)$/i);
 
         if (!match) {
-            throw this.unauthorized(
-                AUTH_ERRORS.ACCESS_TOKEN_REQUIRED,
-            );
+            throw this.unauthorized(AUTH_ERRORS.ACCESS_TOKEN_REQUIRED);
         }
 
         let payload: AccessTokenPayload;
 
         try {
-            payload =
-                await this.jwtService.verifyAsync<AccessTokenPayload>(
-                    match[1],
-                );
-        } catch (error) {
+            payload = await this.jwtService.verifyAsync<AccessTokenPayload>(match[1]);
+        }
+        catch (error) {
             if (
                 error instanceof Error &&
                 error.name === 'TokenExpiredError'
             ) {
-                throw this.unauthorized(
-                    AUTH_ERRORS.ACCESS_TOKEN_EXPIRED,
-                );
+                throw this.unauthorized(AUTH_ERRORS.ACCESS_TOKEN_EXPIRED);
             }
 
-            throw this.unauthorized(
-                AUTH_ERRORS.INVALID_ACCESS_TOKEN,
-            );
+            throw this.unauthorized(AUTH_ERRORS.INVALID_ACCESS_TOKEN);
         }
 
         if (
             payload.typ !== 'access' ||
             !UUID_PATTERN.test(payload.sub)
         ) {
-            throw this.unauthorized(
-                AUTH_ERRORS.INVALID_ACCESS_TOKEN,
-            );
+            throw this.unauthorized(AUTH_ERRORS.INVALID_ACCESS_TOKEN);
         }
 
         request.auth = {

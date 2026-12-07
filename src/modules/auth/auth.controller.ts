@@ -4,10 +4,16 @@ import {
     type LoginInput,
     type RefreshTokenInput,
     type RegisterInput,
-    type ResetPasswordInput,
 } from './auth.service.js';
 import {Public} from "./decorators/public.decorator.js";
 import {CurrentUserId} from "./decorators/current-user-id.decorator.js";
+import {
+    type ChangePasswordInput,
+    changePasswordInputSchema,
+    loginInputSchema,
+    refreshTokenInputSchema,
+    registerInputSchema
+} from "./schemas/auth.schemas.js";
 
 @Controller('auth')
 export class AuthController {
@@ -15,38 +21,51 @@ export class AuthController {
 
     @Post('register')
     @Public()
-    register(@Body() input: RegisterInput) {
+    register(
+        @Body({ schema: registerInputSchema })
+        input: RegisterInput,
+    ) {
         return this.authService.register(input);
     }
 
     @Post('login')
     @Public()
     @HttpCode(200)
-    login(@Body() input: LoginInput) {
+    login(
+        @Body({ schema: loginInputSchema })
+        input: LoginInput,
+    ) {
         return this.authService.login(input);
     }
 
     @Post('refresh')
     @Public()
     @HttpCode(200)
-    refresh(@Body() input: RefreshTokenInput) {
+    refresh(
+        @Body({ schema: refreshTokenInputSchema })
+        input: RefreshTokenInput,
+    ) {
         return this.authService.refresh(input.refreshToken);
     }
 
     @Post('logout')
     @Public()
     @HttpCode(200)
-    logout(@Body() input: RefreshTokenInput) {
+    logout(
+        @Body({ schema: refreshTokenInputSchema })
+        input: RefreshTokenInput,
+    ) {
         return this.authService.logout(input.refreshToken);
     }
 
-    @Post('resetPassword')
+    @Post('changePassword')
     @HttpCode(200)
-    resetPassword(
+    changePassword(
         @CurrentUserId() userId: string,
-        @Body() input: ResetPasswordInput
+        @Body({ schema: changePasswordInputSchema })
+        input: ChangePasswordInput,
     ) {
-        return this.authService.resetPassword(userId, input);
+        return this.authService.changePassword(userId, input);
     }
 
     @Post('recoverPassword')

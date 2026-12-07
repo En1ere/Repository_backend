@@ -18,7 +18,7 @@ export type RefreshTokenInput = {
     refreshToken: string;
 };
 
-export type ResetPasswordInput = {
+export type ChangePasswordInput = {
     oldPassword: string;
     newPassword: string;
 };
@@ -98,7 +98,7 @@ export class AuthService {
         return 'todo'
     }
 
-    async resetPassword(userId:string, input: ResetPasswordInput) {
+    async changePassword(userId:string, input: ChangePasswordInput) {
         // todo
         return 'todo'
     }

@@ -3,6 +3,7 @@ import {UsersService} from "./users.service.js";
 import {PublicUser} from "../auth/types/index.js";
 import type {UpdateSettingsInput} from "./users.repository.js";
 import {CurrentUserId} from "../auth/decorators/current-user-id.decorator.js";
+import {updateSettingsInputSchema} from "./schemas/users.schemas.js";
 
 @Controller('users')
 export class UsersController {
@@ -26,7 +27,10 @@ export class UsersController {
     @Patch('updateSettings')
     async updateSettings(
         @CurrentUserId() userId: string,
-        @Body() input: UpdateSettingsInput
+        @Body({
+            schema: updateSettingsInputSchema,
+        })
+        input: UpdateSettingsInput,
     ) {
         return await this.usersService.updateSettingsByUserInput(userId, input);
     }

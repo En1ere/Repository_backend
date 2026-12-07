@@ -10,10 +10,14 @@ import {AuthModule} from "../auth/auth.module.js";
 import {APP_FILTER, APP_INTERCEPTOR} from "@nestjs/core";
 import {GlobalExceptionFilter} from "./http/global-exception.filter.js";
 import {SuccessResponseInterceptor} from "./http/success-response.interceptor.js";
+import {envSchema} from "../../config/env.schema.js";
 
 @Module({
     imports: [
-        ConfigModule.forRoot({isGlobal: true}),
+        ConfigModule.forRoot({
+            isGlobal: true,
+            validationSchema: envSchema,
+        }),
         TypeOrmModule.forRoot({
             ...buildTypeOrmOptions(),
             autoLoadEntities: true,
