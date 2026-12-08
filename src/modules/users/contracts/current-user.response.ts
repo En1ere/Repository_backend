@@ -1,5 +1,5 @@
 import type { Schemes, Themes } from '../types/index.js';
-import type { UserStatus } from '../entities/user.entity.js';
+import type {UserRole, UserStatus} from '../entities/user.entity.js';
 
 export type SettingsResponse = {
     theme: Themes;
@@ -11,5 +11,6 @@ export type CurrentUserResponse = {
     login: string;
     status: UserStatus;
     settings: SettingsResponse;
+    role: UserRole;
     createdAt: string;
 };

@@ -12,6 +12,8 @@ export const USER_STATUSES = ['active', 'locked', 'deletionPending'] as const;
 
 export type UserStatus = (typeof USER_STATUSES)[number];
 
+export type UserRole = 'user' | 'admin';
+
 @Entity({ name: 'User', schema: 'public' })
 @Unique('user_login_unique', ['login'])
 @Check('CHK_user_login_normalized', `"login" = lower(btrim("login"))`)
@@ -32,6 +34,9 @@ export class UserEntity {
 
     @Column({ type: 'varchar', length: 32, default: 'active' })
     status!: UserStatus;
+
+    @Column({ type: 'varchar', length: 32, default: 'user' })
+    role!: UserRole;
 
     @CreateDateColumn({ type: 'timestamptz', default: () => 'now()' })
     createdAt!: Date;

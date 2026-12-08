@@ -7,6 +7,7 @@ export const toCurrentUserResponse = (user: UserEntity, settings: SettingsEntity
         id: user.id,
         login: user.login,
         status: user.status,
+        role: user.role,
         settings: {
             theme: settings.theme,
             scheme: settings.scheme,

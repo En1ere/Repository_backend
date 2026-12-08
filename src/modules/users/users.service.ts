@@ -1,14 +1,19 @@
-import {ConflictException, Injectable, NotFoundException} from '@nestjs/common';
+import {ConflictException, ForbiddenException, Injectable, NotFoundException} from '@nestjs/common';
 import {
     LoginAlreadyUsedError, UpdateSettingsInput,
     UsersRepository,
 } from './users.repository.js';
 import {UserEntity} from "./entities/user.entity.js";
 import {toCurrentUserResponse} from "./lib/util.js";
+import {UsersPolicy} from "./polices/user.policy.js";
+import {CurrentUserResponse} from "./contracts/current-user.response.js";
 
 @Injectable()
 export class UsersService {
-    constructor(private readonly usersRepository: UsersRepository) {}
+    constructor(
+        private readonly usersPolicy: UsersPolicy,
+        private readonly usersRepository: UsersRepository
+    ) {}
 
     async create(login: string, passwordHash: string) {
         const existingUser = await this.findByLogin(login);
@@ -28,11 +33,21 @@ export class UsersService {
         return await this.usersRepository.updateSettingsByUserInput(userId, input)
     }
 
-    async getSettingsById(id: string) {
+    async getSettingsById(actorUserId: string, id: string, forced: boolean = false) {
+        const allowed = this.usersPolicy.canReadPrivateProfile(actorUserId, id, forced);
+
+        if (!allowed) {
+            throw new ForbiddenException({
+                code: 'USER_ACCESS_FORBIDDEN',
+                message:
+                    'You cannot access this user',
+            });
+        }
+
         return await this.usersRepository.findSettingById(id)
     }
 
-    findById(id: string) {
+    findById(id: string): Promise<UserEntity|null> {
         return this.usersRepository.findById(id);
     }
 
@@ -48,27 +63,35 @@ export class UsersService {
         return this.usersRepository.findForAuth(login);
     }
 
-    async getPublicUserByLogin(login: string) {
-        const user = await this.usersRepository.findByLogin(login);
-
-        if(!user) {
-            throw new NotFoundException({code: 'USER_NOT_FOUND'})
-        }
-
-        return await this.buildCurrentUserResponse(user);
-    }
-
-    async getPublicUserById(id: string) {
+    async getPublicUserById(actorUserId: string, id: string): Promise<CurrentUserResponse> {
         const user = await this.findById(id);
+        const allowed = this.usersPolicy.canReadPrivateProfile(actorUserId, id);
+
+        if (!allowed) {
+            throw new ForbiddenException({
+                code: 'USER_ACCESS_FORBIDDEN',
+                message:
+                    'You cannot access this user',
+            });
+        }
 
         if(!user) {
             throw new NotFoundException({code: 'USER_NOT_FOUND'})
         }
 
-        return await this.buildCurrentUserResponse(user);
+        return await this.buildCurrentUserResponse(actorUserId, user);
     }
 
-    async getAllPublicUsers() {
+    async getAllPublicUsers(actorUserId: string): Promise<CurrentUserResponse[]> {
+        const user = await this.findById(actorUserId);
+        if(!user || !this.usersPolicy.canListUsers(user)) {
+            throw new ForbiddenException({
+                code: 'USER_ACCESS_FORBIDDEN',
+                message:
+                    'You cannot access users',
+            });
+        }
+
         const users = await this.getAllUsers();
 
         if(users.length < 1) {
@@ -76,7 +99,7 @@ export class UsersService {
         }
 
         return Promise.all(
-            users.map((user) => this.buildCurrentUserResponse(user)),
+            users.map((user) => this.buildCurrentUserResponse(user.id, user, true)),
         );
     }
 
@@ -84,8 +107,8 @@ export class UsersService {
         return new ConflictException({ code: 'LOGIN_ALREADY_USED' });
     }
 
-    async buildCurrentUserResponse(user: UserEntity) {
-        const settings = await this.getSettingsById(user.id);
+    async buildCurrentUserResponse(actorUserId: string, user: UserEntity, forced: boolean = false): Promise<CurrentUserResponse> {
+        const settings = await this.getSettingsById(actorUserId, user.id, forced);
 
         return toCurrentUserResponse(user, settings);
     }
