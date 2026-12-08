@@ -37,11 +37,11 @@ export class UsersRepository {
         private readonly dataSource: DataSource,
     ) {}
 
-    findSettingById(userId: string) {
+    findSettingById(userId: string): Promise<SettingsEntity> {
         return this.dataSource.getRepository(SettingsEntity).findOneByOrFail({ userId })
     }
 
-    async updateSettingsByUserInput(userId: string, input: UpdateSettingsInput) {
+    async updateSettingsByUserInput(userId: string, input: UpdateSettingsInput): Promise<SettingsEntity | null> {
         const settings = this.dataSource.getRepository(SettingsEntity);
         const changes: UpdateSettingsInput = {};
 
@@ -69,15 +69,15 @@ export class UsersRepository {
         return settings.findOneBy({ userId });
     }
 
-    findById(id: string) {
+    findById(id: string): Promise<UserEntity | null> {
         return this.repository.findOneBy({ id });
     }
 
-    findByLogin(login: string) {
+    findByLogin(login: string): Promise<UserEntity | null> {
         return this.repository.findOneBy({ login });
     }
 
-    getAllUsers() {
+    getAllUsers(): Promise<UserEntity[]> {
         return this.repository.find()
     }
 
@@ -98,7 +98,7 @@ export class UsersRepository {
         };
     }
 
-    async create(login: string, passwordHash: string) {
+    async create(login: string, passwordHash: string): Promise<UserEntity> {
         try {
             return await this.dataSource.transaction(async (manager) => {
                 const users = manager.getRepository(UserEntity);
@@ -132,7 +132,7 @@ export class UsersRepository {
         }
     }
 
-    private isLoginConflict(error: unknown) {
+    private isLoginConflict(error: unknown): boolean {
         if (!(error instanceof QueryFailedError)) return false;
         const driver = error.driverError as PgError;
         return (

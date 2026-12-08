@@ -1,12 +1,13 @@
 import {ConflictException, ForbiddenException, Injectable, NotFoundException} from '@nestjs/common';
 import {
-    LoginAlreadyUsedError, UpdateSettingsInput,
+    LoginAlreadyUsedError, UpdateSettingsInput, UserForAuth,
     UsersRepository,
 } from './users.repository.js';
 import {UserEntity} from "./entities/user.entity.js";
 import {toCurrentUserResponse} from "./lib/util.js";
 import {UsersPolicy} from "./polices/user.policy.js";
 import {CurrentUserResponse} from "./contracts/current-user.response.js";
+import {SettingsEntity} from "./entities/settings.entity.js";
 
 @Injectable()
 export class UsersService {
@@ -15,7 +16,7 @@ export class UsersService {
         private readonly usersRepository: UsersRepository
     ) {}
 
-    async create(login: string, passwordHash: string) {
+    async create(login: string, passwordHash: string): Promise<UserEntity> {
         const existingUser = await this.findByLogin(login);
         if (existingUser) throw this.loginAlreadyUsed();
 
@@ -29,11 +30,11 @@ export class UsersService {
         }
     }
 
-    async updateSettingsByUserInput(userId: string, input: UpdateSettingsInput) {
+    async updateSettingsByUserInput(userId: string, input: UpdateSettingsInput): Promise<SettingsEntity | null> {
         return await this.usersRepository.updateSettingsByUserInput(userId, input)
     }
 
-    async getSettingsById(actorUserId: string, id: string, forced: boolean = false) {
+    async getSettingsById(actorUserId: string, id: string, forced: boolean = false): Promise<SettingsEntity> {
         const allowed = this.usersPolicy.canReadPrivateProfile(actorUserId, id, forced);
 
         if (!allowed) {
@@ -51,15 +52,15 @@ export class UsersService {
         return this.usersRepository.findById(id);
     }
 
-    getAllUsers() {
+    getAllUsers(): Promise<UserEntity[]> {
         return this.usersRepository.getAllUsers();
     }
 
-    findByLogin(login: string) {
+    findByLogin(login: string): Promise<UserEntity | null> {
         return this.usersRepository.findByLogin(login);
     }
 
-    findForAuth(login: string) {
+    findForAuth(login: string): Promise<UserForAuth | null> {
         return this.usersRepository.findForAuth(login);
     }
 
@@ -103,7 +104,7 @@ export class UsersService {
         );
     }
 
-    private loginAlreadyUsed() {
+    private loginAlreadyUsed(): ConflictException {
         return new ConflictException({ code: 'LOGIN_ALREADY_USED' });
     }
 

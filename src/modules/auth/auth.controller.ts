@@ -14,6 +14,7 @@ import {
     refreshTokenInputSchema,
     registerInputSchema
 } from "./schemas/auth.schemas.js";
+import {CurrentUserResponse, LoginResponse, LogoutResponse} from "../users/contracts/current-user.response.js";
 
 @Controller('auth')
 export class AuthController {
@@ -24,7 +25,7 @@ export class AuthController {
     register(
         @Body({ schema: registerInputSchema })
         input: RegisterInput,
-    ) {
+    ): Promise<CurrentUserResponse> {
         return this.authService.register(input);
     }
 
@@ -34,7 +35,7 @@ export class AuthController {
     login(
         @Body({ schema: loginInputSchema })
         input: LoginInput,
-    ) {
+    ): Promise<LoginResponse> {
         return this.authService.login(input);
     }
 
@@ -44,7 +45,7 @@ export class AuthController {
     refresh(
         @Body({ schema: refreshTokenInputSchema })
         input: RefreshTokenInput,
-    ) {
+    ): Promise<LoginResponse> {
         return this.authService.refresh(input.refreshToken);
     }
 
@@ -54,7 +55,7 @@ export class AuthController {
     logout(
         @Body({ schema: refreshTokenInputSchema })
         input: RefreshTokenInput,
-    ) {
+    ): Promise<LogoutResponse> {
         return this.authService.logout(input.refreshToken);
     }
 

@@ -89,9 +89,7 @@ export class JwtAuthGuard implements CanActivate {
         return true;
     }
 
-    private unauthorized(
-        authError: AuthError,
-    ): UnauthorizedException {
+    private unauthorized(authError: AuthError): UnauthorizedException {
         return new UnauthorizedException({
             statusCode: 401,
             error: 'Unauthorized',

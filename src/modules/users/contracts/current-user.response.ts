@@ -14,3 +14,13 @@ export type CurrentUserResponse = {
     role: UserRole;
     createdAt: string;
 };
+
+export type LoginResponse = {
+    user: CurrentUserResponse,
+    accessToken: string,
+    refreshToken: string
+}
+
+export type LogoutResponse = {
+    loggedOut: true
+}

@@ -9,16 +9,18 @@ export type RotatedSession = {
     user: UserEntity;
 };
 
+export type CreateSessionInput = {
+    id: string
+    userId: string
+    sessionHash: string
+    expiresAt: Date
+}
+
 @Injectable()
 export class SessionsRepository {
     constructor(private readonly dataSource: DataSource) {}
 
-    async create(input: {
-        id: string;
-        userId: string;
-        sessionHash: string;
-        expiresAt: Date;
-    }): Promise<void> {
+    async create(input: CreateSessionInput): Promise<void> {
         const repository = this.dataSource.getRepository(SessionEntity);
         await repository.insert({
             id: input.id,
@@ -29,11 +31,7 @@ export class SessionsRepository {
         });
     }
 
-    async rotate(
-        sessionId: string,
-        currentHash: string,
-        nextHash: string,
-    ): Promise<RotatedSession | null> {
+    async rotate(sessionId: string, currentHash: string, nextHash: string): Promise<RotatedSession | null> {
         return this.dataSource.transaction(async (manager) => {
             const sessions = manager.getRepository(SessionEntity);
             const session = await sessions

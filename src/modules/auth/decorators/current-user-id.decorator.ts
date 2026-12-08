@@ -6,10 +6,7 @@ import {
 import type {AuthenticatedRequest} from "../guards/jwt-auth.guard.js";
 
 export const CurrentUserId = createParamDecorator(
-    (
-        _data: unknown,
-        context: ExecutionContext,
-    ): string => {
+    (_data: unknown, context: ExecutionContext): string => {
         const request =
             context.switchToHttp().getRequest<AuthenticatedRequest>();
 

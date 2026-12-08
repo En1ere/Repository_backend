@@ -4,6 +4,7 @@ import type {UpdateSettingsInput} from "./users.repository.js";
 import {CurrentUserId} from "../auth/decorators/current-user-id.decorator.js";
 import {updateSettingsInputSchema} from "./schemas/users.schemas.js";
 import {CurrentUserResponse} from "./contracts/current-user.response.js";
+import {SettingsEntity} from "./entities/settings.entity.js";
 
 @Controller('users')
 export class UsersController {
@@ -26,7 +27,9 @@ export class UsersController {
     }
 
     @Get()
-    async getAllUsers(@CurrentUserId() actorUserId: string): Promise<CurrentUserResponse[]> {
+    async getAllUsers(
+        @CurrentUserId() actorUserId: string
+    ): Promise<CurrentUserResponse[]> {
         return await this.usersService.getAllPublicUsers(actorUserId);
     }
 
@@ -35,7 +38,7 @@ export class UsersController {
         @CurrentUserId() userId: string,
         @Body({schema: updateSettingsInputSchema})
         input: UpdateSettingsInput,
-    ) {
+    ): Promise<SettingsEntity | null> {
         return await this.usersService.updateSettingsByUserInput(userId, input);
     }
 }

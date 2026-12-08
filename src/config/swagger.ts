@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
-export function setupSwagger(app: INestApplication) {
+export function setupSwagger(app: INestApplication): void {
     const config = new DocumentBuilder()
         .setTitle('Plants API')
         .setDescription('Auth, health and plants endpoints')

@@ -6,6 +6,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { UserEntity } from '../users/entities/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import { SessionsRepository } from './sessions.repository.js';
+import {CurrentUserResponse, LoginResponse, LogoutResponse} from "../users/contracts/current-user.response.js";
 
 export type RegisterInput = {
     login: string;
@@ -39,17 +40,17 @@ export class AuthService {
         private readonly configService: ConfigService,
     ) {}
 
-    async register(input: RegisterInput) {
+    async register(input: RegisterInput): Promise<CurrentUserResponse> {
         const login = input.login.trim().toLowerCase();
         const passwordHash = await argon2.hash(input.password, {
             type: argon2.argon2id,
         });
         const user = await this.usersService.create(login, passwordHash);
 
-        return await this.usersService.buildCurrentUserResponse(user);
+        return await this.usersService.buildCurrentUserResponse(user.id, user, true);
     }
 
-    async login(input: LoginInput) {
+    async login(input: LoginInput): Promise<LoginResponse> {
         const login = input.login.trim().toLowerCase();
         const account = await this.usersService.findForAuth(login);
         const valid = account
@@ -63,7 +64,7 @@ export class AuthService {
         return this.createTokenPair(account.user);
     }
 
-    async refresh(rawRefreshToken: string) {
+    async refresh(rawRefreshToken: string): Promise<LoginResponse> {
         const current = this.parseRefreshToken(rawRefreshToken);
         const nextSecret = randomBytes(32).toString('base64url');
         const rotated = await this.sessionsRepository.rotate(
@@ -83,7 +84,7 @@ export class AuthService {
         );
     }
 
-    async logout(rawRefreshToken: string) {
+    async logout(rawRefreshToken: string): Promise<LogoutResponse> {
         const token = this.parseRefreshToken(rawRefreshToken);
         await this.sessionsRepository.revoke(
             token.sessionId,
@@ -103,7 +104,7 @@ export class AuthService {
         return 'todo'
     }
 
-    private async createTokenPair(user: UserEntity) {
+    private async createTokenPair(user: UserEntity): Promise<LoginResponse> {
         const sessionId = randomUUID();
         const secret = randomBytes(32).toString('base64url');
         const refreshTtlSeconds = Number(
@@ -122,13 +123,9 @@ export class AuthService {
         return this.buildTokenPair(user, sessionId, secret);
     }
 
-    private async buildTokenPair(
-        user: UserEntity,
-        sessionId: string,
-        refreshSecret: string,
-    ) {
+    private async buildTokenPair(user: UserEntity, sessionId: string, refreshSecret: string): Promise<LoginResponse> {
         return {
-            user: await this.usersService.buildCurrentUserResponse(user),
+            user: await this.usersService.buildCurrentUserResponse(user.id, user, true),
             accessToken: await this.jwtService.signAsync({
                 sub: user.id,
                 sid: sessionId,
@@ -154,7 +151,7 @@ export class AuthService {
         return { sessionId, secret };
     }
 
-    private hashToken(token: string) {
+    private hashToken(token: string): string {
         return createHash('sha256').update(token).digest('hex');
     }
 }
