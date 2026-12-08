@@ -4,7 +4,9 @@ import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
+import { AuthCredentialsRepository } from './auth-credentials.repository.js';
 import { AuthService } from './auth.service.js';
+import { AuthCredentialsEntity } from './entities/authCredentials.entity.js';
 import { SessionEntity } from './entities/session.entity.js';
 import { SessionsRepository } from './sessions.repository.js';
 import { APP_GUARD } from '@nestjs/core';
@@ -13,7 +15,10 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 @Module({
     imports: [
         UsersModule,
-        TypeOrmModule.forFeature([SessionEntity]),
+        TypeOrmModule.forFeature([
+            AuthCredentialsEntity,
+            SessionEntity,
+        ]),
         JwtModule.registerAsync({
             inject: [ConfigService],
             useFactory: (config: ConfigService) => ({
@@ -32,6 +37,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
     ],
     controllers: [AuthController],
     providers: [
+        AuthCredentialsRepository,
         SessionsRepository,
         AuthService,
         {

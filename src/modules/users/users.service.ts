@@ -1,7 +1,6 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import {
     LoginAlreadyUsedError,
-    UpdateSettingsInput,
     UserForAuth,
     UsersRepository,
 } from './users.repository.js';
@@ -10,6 +9,7 @@ import { toCurrentUserResponse } from './lib/util.js';
 import { UsersPolicy } from './polices/user.policy.js';
 import { CurrentUserResponse } from './contracts/current-user.response.js';
 import { SettingsEntity } from './entities/settings.entity.js';
+import type { UpdateSettingsInput } from './schemas/users.schemas.js';
 
 @Injectable()
 export class UsersService {

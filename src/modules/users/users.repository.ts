@@ -5,7 +5,7 @@ import { DataSource, QueryFailedError, Repository } from 'typeorm';
 import { AuthCredentialsEntity } from '../auth/entities/authCredentials.entity.js';
 import { UserEntity } from './entities/user.entity.js';
 import { SettingsEntity } from './entities/settings.entity.js';
-import { Schemes, Themes } from './types/index.js';
+import type { UpdateSettingsInput } from './schemas/users.schemas.js';
 
 type PgError = {
     code?: string;
@@ -15,11 +15,6 @@ type PgError = {
 export type UserForAuth = {
     user: UserEntity;
     passwordHash: string;
-};
-
-export type UpdateSettingsInput = {
-    theme?: Themes;
-    scheme?: Schemes;
 };
 
 export class LoginAlreadyUsedError extends Error {

@@ -1,8 +1,10 @@
 import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
 import { UsersService } from './users.service.js';
-import type { UpdateSettingsInput } from './users.repository.js';
 import { CurrentUserId } from '../auth/decorators/current-user-id.decorator.js';
-import { updateSettingsInputSchema } from './schemas/users.schemas.js';
+import {
+    type UpdateSettingsInput,
+    updateSettingsInputSchema,
+} from './schemas/users.schemas.js';
 import { CurrentUserResponse } from './contracts/current-user.response.js';
 import { SettingsEntity } from './entities/settings.entity.js';
 

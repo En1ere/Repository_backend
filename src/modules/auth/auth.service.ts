@@ -8,21 +8,12 @@ import { UsersService } from '../users/users.service.js';
 import { SessionsRepository } from './sessions.repository.js';
 import { CurrentUserResponse, LoginResponse, LogoutResponse } from '../users/contracts/current-user.response.js';
 import { AuthCredentialsRepository } from './auth-credentials.repository.js';
+import type {
+    ChangePasswordInput,
+    LoginInput,
+    RegisterInput,
+} from './schemas/auth.schemas.js';
 import { AUTH_ERRORS } from './types/auth-errors.js';
-
-export type RegisterInput = {
-    login: string;
-    password: string;
-};
-
-export type LoginInput = RegisterInput;
-
-export type RefreshTokenInput = { refreshToken: string };
-
-export type ChangePasswordInput = {
-    oldPassword: string;
-    newPassword: string;
-};
 
 type RefreshTokenParts = {
     sessionId: string;

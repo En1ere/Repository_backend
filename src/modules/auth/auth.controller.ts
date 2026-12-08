@@ -1,9 +1,12 @@
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
-import { AuthService, type LoginInput, type RefreshTokenInput, type RegisterInput } from './auth.service.js';
+import { AuthService } from './auth.service.js';
 import { Public } from './decorators/public.decorator.js';
 import { CurrentUserId } from './decorators/current-user-id.decorator.js';
 import {
     type ChangePasswordInput,
+    type LoginInput,
+    type RefreshTokenInput,
+    type RegisterInput,
     changePasswordInputSchema,
     loginInputSchema,
     refreshTokenInputSchema,
