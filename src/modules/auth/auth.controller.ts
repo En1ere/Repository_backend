@@ -5,16 +5,16 @@ import {
     type RefreshTokenInput,
     type RegisterInput,
 } from './auth.service.js';
-import {Public} from "./decorators/public.decorator.js";
-import {CurrentUserId} from "./decorators/current-user-id.decorator.js";
+import { Public } from './decorators/public.decorator.js';
+import { CurrentUserId } from './decorators/current-user-id.decorator.js';
 import {
     type ChangePasswordInput,
     changePasswordInputSchema,
     loginInputSchema,
     refreshTokenInputSchema,
-    registerInputSchema
-} from "./schemas/auth.schemas.js";
-import {CurrentUserResponse, LoginResponse, LogoutResponse} from "../users/contracts/current-user.response.js";
+    registerInputSchema,
+} from './schemas/auth.schemas.js';
+import { CurrentUserResponse, LoginResponse, LogoutResponse } from '../users/contracts/current-user.response.js';
 
 @Controller('auth')
 export class AuthController {

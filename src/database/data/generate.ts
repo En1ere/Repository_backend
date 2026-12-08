@@ -31,95 +31,95 @@ async function main(): Promise<void> {
         const data = await dataSource.transaction(
             'REPEATABLE READ',
             async (manager) => {
-        const users = await manager
-            .getRepository(UserEntity)
-            .createQueryBuilder('user')
-            .orderBy('user.id', 'ASC')
-            .getMany();
-        const settings = await manager
-            .getRepository(SettingsEntity)
-            .createQueryBuilder('settings')
-            .orderBy('settings.userId', 'ASC')
-            .getMany();
-        const authCredentials = await manager
-            .getRepository(AuthCredentialsEntity)
-            .createQueryBuilder('credentials')
-            .addSelect('credentials.passwordHash')
-            .orderBy('credentials.userId', 'ASC')
-            .getMany();
-        const sessions = await manager
-            .getRepository(SessionEntity)
-            .createQueryBuilder('session')
-            .addSelect('session.sessionHash')
-            .orderBy('session.id', 'ASC')
-            .getMany();
-        const passwordRecoverySecrets = await manager
-            .getRepository(PasswordRecoverySecretEntity)
-            .createQueryBuilder('secret')
-            .addSelect(['secret.recoveryCodeHash', 'secret.codeWordHash'])
-            .orderBy('secret.userId', 'ASC')
-            .getMany();
-        const passwordRecoverySessions = await manager
-            .getRepository(PasswordRecoverySessionEntity)
-            .createQueryBuilder('recoverySession')
-            .addSelect([
-                'recoverySession.sessionHash',
-                'recoverySession.deliveryCodeHash',
-            ])
-            .orderBy('recoverySession.id', 'ASC')
-            .getMany();
+                const users = await manager
+                    .getRepository(UserEntity)
+                    .createQueryBuilder('user')
+                    .orderBy('user.id', 'ASC')
+                    .getMany();
+                const settings = await manager
+                    .getRepository(SettingsEntity)
+                    .createQueryBuilder('settings')
+                    .orderBy('settings.userId', 'ASC')
+                    .getMany();
+                const authCredentials = await manager
+                    .getRepository(AuthCredentialsEntity)
+                    .createQueryBuilder('credentials')
+                    .addSelect('credentials.passwordHash')
+                    .orderBy('credentials.userId', 'ASC')
+                    .getMany();
+                const sessions = await manager
+                    .getRepository(SessionEntity)
+                    .createQueryBuilder('session')
+                    .addSelect('session.sessionHash')
+                    .orderBy('session.id', 'ASC')
+                    .getMany();
+                const passwordRecoverySecrets = await manager
+                    .getRepository(PasswordRecoverySecretEntity)
+                    .createQueryBuilder('secret')
+                    .addSelect(['secret.recoveryCodeHash', 'secret.codeWordHash'])
+                    .orderBy('secret.userId', 'ASC')
+                    .getMany();
+                const passwordRecoverySessions = await manager
+                    .getRepository(PasswordRecoverySessionEntity)
+                    .createQueryBuilder('recoverySession')
+                    .addSelect([
+                        'recoverySession.sessionHash',
+                        'recoverySession.deliveryCodeHash',
+                    ])
+                    .orderBy('recoverySession.id', 'ASC')
+                    .getMany();
 
-        const snapshot: DatabaseData = {
-            version: DATABASE_DATA_VERSION,
-            users: users.map((user) => ({
-                id: user.id,
-                login: user.login,
-                status: user.status,
-                createdAt: user.createdAt.toISOString(),
-                updatedAt: user.updatedAt.toISOString(),
-            })),
-            settings: settings.map((item) => ({
-                userId: item.userId,
-                theme: item.theme,
-                scheme: item.scheme,
-            })),
-            authCredentials: authCredentials.map((credentials) => ({
-                userId: credentials.userId,
-                passwordHash: credentials.passwordHash,
-            })),
-            sessions: sessions.map((session) => ({
-                id: session.id,
-                userId: session.userId,
-                sessionHash: session.sessionHash,
-                expiresAt: session.expiresAt.toISOString(),
-                revokedAt: session.revokedAt?.toISOString() ?? null,
-                createdAt: session.createdAt.toISOString(),
-            })),
-            passwordRecoverySecrets: passwordRecoverySecrets.map((secret) => ({
-                userId: secret.userId,
-                recoveryCodeHash: secret.recoveryCodeHash,
-                codeWordHash: secret.codeWordHash,
-                version: secret.version,
-                failedAttempts: secret.failedAttempts,
-                lockedUntil: secret.lockedUntil?.toISOString() ?? null,
-                createdAt: secret.createdAt.toISOString(),
-                rotatedAt: secret.rotatedAt.toISOString(),
-            })),
-            passwordRecoverySessions: passwordRecoverySessions.map((session) => ({
-                id: session.id,
-                userId: session.userId,
-                sessionHash: session.sessionHash,
-                deliveryCodeHash: session.deliveryCodeHash,
-                failedAttempts: session.failedAttempts,
-                expiresAt: session.expiresAt.toISOString(),
-                verifiedAt: session.verifiedAt?.toISOString() ?? null,
-                consumedAt: session.consumedAt?.toISOString() ?? null,
-                createdAt: session.createdAt.toISOString(),
-            })),
-        };
+                const snapshot: DatabaseData = {
+                    version: DATABASE_DATA_VERSION,
+                    users: users.map((user) => ({
+                        id: user.id,
+                        login: user.login,
+                        status: user.status,
+                        createdAt: user.createdAt.toISOString(),
+                        updatedAt: user.updatedAt.toISOString(),
+                    })),
+                    settings: settings.map((item) => ({
+                        userId: item.userId,
+                        theme: item.theme,
+                        scheme: item.scheme,
+                    })),
+                    authCredentials: authCredentials.map((credentials) => ({
+                        userId: credentials.userId,
+                        passwordHash: credentials.passwordHash,
+                    })),
+                    sessions: sessions.map((session) => ({
+                        id: session.id,
+                        userId: session.userId,
+                        sessionHash: session.sessionHash,
+                        expiresAt: session.expiresAt.toISOString(),
+                        revokedAt: session.revokedAt?.toISOString() ?? null,
+                        createdAt: session.createdAt.toISOString(),
+                    })),
+                    passwordRecoverySecrets: passwordRecoverySecrets.map((secret) => ({
+                        userId: secret.userId,
+                        recoveryCodeHash: secret.recoveryCodeHash,
+                        codeWordHash: secret.codeWordHash,
+                        version: secret.version,
+                        failedAttempts: secret.failedAttempts,
+                        lockedUntil: secret.lockedUntil?.toISOString() ?? null,
+                        createdAt: secret.createdAt.toISOString(),
+                        rotatedAt: secret.rotatedAt.toISOString(),
+                    })),
+                    passwordRecoverySessions: passwordRecoverySessions.map((session) => ({
+                        id: session.id,
+                        userId: session.userId,
+                        sessionHash: session.sessionHash,
+                        deliveryCodeHash: session.deliveryCodeHash,
+                        failedAttempts: session.failedAttempts,
+                        expiresAt: session.expiresAt.toISOString(),
+                        verifiedAt: session.verifiedAt?.toISOString() ?? null,
+                        consumedAt: session.consumedAt?.toISOString() ?? null,
+                        createdAt: session.createdAt.toISOString(),
+                    })),
+                };
 
-        parseDatabaseData(snapshot);
-        return snapshot;
+                parseDatabaseData(snapshot);
+                return snapshot;
             },
         );
         await writeFile(

@@ -8,7 +8,7 @@ import {
     Logger,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
-import {COMMON_ERRORS} from "../types/common-errors.js";
+import { COMMON_ERRORS } from '../types/common-errors.js';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null;
@@ -36,12 +36,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         const fallback = status >= 500 ? COMMON_ERRORS.INTERNAL_ERROR : COMMON_ERRORS.HTTP_ERROR;
 
         this.adapterHost.httpAdapter.reply(host.switchToHttp().getResponse(), {
-                statusCode: status,
-                code: typeof body.code === 'string' ? body.code : fallback.code,
-                message: typeof body.message === 'string' ? body.message : fallback.message,
-                ...(body.details !== undefined ? { details: body.details } : {}),
-            },
-            status,
-        );
+            statusCode: status,
+            code: typeof body.code === 'string' ? body.code : fallback.code,
+            message: typeof body.message === 'string' ? body.message : fallback.message,
+            ...(body.details !== undefined ? { details: body.details } : {}),
+        }, status);
     }
 }

@@ -4,8 +4,8 @@ import { randomUUID } from 'node:crypto';
 import { DataSource, QueryFailedError, Repository } from 'typeorm';
 import { AuthCredentialsEntity } from '../auth/entities/authCredentials.entity.js';
 import { UserEntity } from './entities/user.entity.js';
-import {SettingsEntity} from "./entities/settings.entity.js";
-import {Schemes, Themes} from "./types/index.js";
+import { SettingsEntity } from './entities/settings.entity.js';
+import { Schemes, Themes } from './types/index.js';
 
 type PgError = {
     code?: string;
@@ -18,9 +18,9 @@ export type UserForAuth = {
 };
 
 export type UpdateSettingsInput = {
-    theme?: Themes,
-    scheme?: Schemes
-}
+    theme?: Themes;
+    scheme?: Schemes;
+};
 
 export class LoginAlreadyUsedError extends Error {
     constructor() {
@@ -38,7 +38,7 @@ export class UsersRepository {
     ) {}
 
     findSettingById(userId: string): Promise<SettingsEntity> {
-        return this.dataSource.getRepository(SettingsEntity).findOneByOrFail({ userId })
+        return this.dataSource.getRepository(SettingsEntity).findOneByOrFail({ userId });
     }
 
     async updateSettingsByUserInput(userId: string, input: UpdateSettingsInput): Promise<SettingsEntity | null> {
@@ -78,7 +78,7 @@ export class UsersRepository {
     }
 
     getAllUsers(): Promise<UserEntity[]> {
-        return this.repository.find()
+        return this.repository.find();
     }
 
     async findForAuth(login: string): Promise<UserForAuth | null> {
@@ -118,9 +118,7 @@ export class UsersRepository {
                     passwordHash,
                 });
 
-                await settings.insert({
-                    userId: user.id
-                })
+                await settings.insert({ userId: user.id });
 
                 return user;
             });
@@ -136,8 +134,8 @@ export class UsersRepository {
         if (!(error instanceof QueryFailedError)) return false;
         const driver = error.driverError as PgError;
         return (
-            driver.code === '23505' &&
-            driver.constraint === 'user_login_unique'
+            driver.code === '23505'
+            && driver.constraint === 'user_login_unique'
         );
     }
 }

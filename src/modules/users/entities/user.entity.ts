@@ -14,7 +14,10 @@ export type UserStatus = (typeof USER_STATUSES)[number];
 
 export type UserRole = 'user' | 'admin';
 
-@Entity({ name: 'User', schema: 'public' })
+@Entity({
+    name: 'User',
+    schema: 'public',
+})
 @Unique('user_login_unique', ['login'])
 @Check('CHK_user_login_normalized', `"login" = lower(btrim("login"))`)
 @Check(
@@ -29,18 +32,35 @@ export class UserEntity {
     @PrimaryColumn('uuid')
     id!: string;
 
-    @Column({ type: 'varchar', length: 64 })
+    @Column({
+        type: 'varchar',
+        length: 64,
+    })
     login!: string;
 
-    @Column({ type: 'varchar', length: 32, default: 'active' })
+    @Column({
+        type: 'varchar',
+        length: 32,
+        default: 'active',
+    })
     status!: UserStatus;
 
-    @Column({ type: 'varchar', length: 32, default: 'user' })
+    @Column({
+        type: 'varchar',
+        length: 32,
+        default: 'user',
+    })
     role!: UserRole;
 
-    @CreateDateColumn({ type: 'timestamptz', default: () => 'now()' })
+    @CreateDateColumn({
+        type: 'timestamptz',
+        default: () => 'now()',
+    })
     createdAt!: Date;
 
-    @UpdateDateColumn({ type: 'timestamptz', default: () => 'now()' })
+    @UpdateDateColumn({
+        type: 'timestamptz',
+        default: () => 'now()',
+    })
     updatedAt!: Date;
 }

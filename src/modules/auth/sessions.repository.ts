@@ -10,11 +10,11 @@ export type RotatedSession = {
 };
 
 export type CreateSessionInput = {
-    id: string
-    userId: string
-    sessionHash: string
-    expiresAt: Date
-}
+    id: string;
+    userId: string;
+    sessionHash: string;
+    expiresAt: Date;
+};
 
 @Injectable()
 export class SessionsRepository {
@@ -43,17 +43,15 @@ export class SessionsRepository {
 
             const now = new Date();
             if (
-                !session ||
-                session.revokedAt ||
-                session.expiresAt <= now ||
-                !this.hashesEqual(session.sessionHash, currentHash)
+                !session
+                || session.revokedAt
+                || session.expiresAt <= now
+                || !this.hashesEqual(session.sessionHash, currentHash)
             ) {
                 return null;
             }
 
-            const user = await manager.getRepository(UserEntity).findOneBy({
-                id: session.userId,
-            });
+            const user = await manager.getRepository(UserEntity).findOneBy({ id: session.userId });
             if (!user || user.status !== 'active') return null;
 
             session.sessionHash = nextHash;
@@ -77,9 +75,9 @@ export class SessionsRepository {
                 .getOne();
 
             if (
-                !session ||
-                session.revokedAt ||
-                !this.hashesEqual(session.sessionHash, sessionHash)
+                !session
+                || session.revokedAt
+                || !this.hashesEqual(session.sessionHash, sessionHash)
             ) {
                 return;
             }
@@ -93,8 +91,8 @@ export class SessionsRepository {
         const leftBuffer = Buffer.from(left, 'hex');
         const rightBuffer = Buffer.from(right, 'hex');
         return (
-            leftBuffer.length === rightBuffer.length &&
-            timingSafeEqual(leftBuffer, rightBuffer)
+            leftBuffer.length === rightBuffer.length
+            && timingSafeEqual(leftBuffer, rightBuffer)
         );
     }
 }

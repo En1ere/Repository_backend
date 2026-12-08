@@ -1,10 +1,8 @@
-import {Controller, Get} from '@nestjs/common';
-import {HealthService} from "./health.service.js";
-import {Public} from "../auth/decorators/public.decorator.js";
+import { Controller, Get } from '@nestjs/common';
+import { HealthService } from './health.service.js';
+import { Public } from '../auth/decorators/public.decorator.js';
 
-export type HealthResponse = {
-    status: string
-}
+export type HealthResponse = { status: string };
 
 @Controller('health')
 export class HealthController {

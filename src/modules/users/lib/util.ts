@@ -1,6 +1,6 @@
-import {CurrentUserResponse} from "../contracts/current-user.response.js";
-import {SettingsEntity} from "../entities/settings.entity.js";
-import {UserEntity} from "../entities/user.entity.js";
+import type { CurrentUserResponse } from '../contracts/current-user.response.js';
+import type { SettingsEntity } from '../entities/settings.entity.js';
+import type { UserEntity } from '../entities/user.entity.js';
 
 export const toCurrentUserResponse = (user: UserEntity, settings: SettingsEntity): CurrentUserResponse => {
     return {
@@ -14,4 +14,4 @@ export const toCurrentUserResponse = (user: UserEntity, settings: SettingsEntity
         },
         createdAt: user.createdAt.toISOString(),
     };
-}
+};

@@ -1,13 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import {UserEntity} from "../entities/user.entity.js";
+import type { UserEntity } from '../entities/user.entity.js';
+
+export type UserActor = Pick<UserEntity, 'id' | 'role' | 'status'>;
 
 @Injectable()
 export class UsersPolicy {
-    canReadPrivateProfile(actorUserId: string, targetUserId: string, forced: boolean = false): boolean {
-        return forced || (actorUserId === targetUserId);
+    canReadPrivateProfile(actor: UserActor, targetUserId: string): boolean {
+        return actor.status === 'active' && (
+            actor.id === targetUserId || actor.role === 'admin'
+        );
     }
 
-    canListUsers(actor: UserEntity): boolean {
-        return actor.role === 'admin';
+    canListUsers(actor: UserActor): boolean {
+        return actor.status === 'active' && actor.role === 'admin';
     }
 }

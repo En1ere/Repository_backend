@@ -13,9 +13,15 @@ export class AuthCredentialsEntity {
     userId!: string;
 
     @OneToOne(() => UserEntity, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'userId', referencedColumnName: 'id' })
+    @JoinColumn({
+        name: 'userId',
+        referencedColumnName: 'id',
+    })
     user!: UserEntity;
 
-    @Column({ type: 'text', select: false })
+    @Column({
+        type: 'text',
+        select: false,
+    })
     passwordHash!: string;
 }

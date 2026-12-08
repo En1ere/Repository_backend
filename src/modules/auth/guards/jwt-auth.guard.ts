@@ -21,13 +21,9 @@ export type AccessTokenPayload = {
     exp: number;
 };
 
-export type AuthPrincipal = {
-    userId: string;
-};
+export type AuthPrincipal = { userId: string };
 
-export type AuthenticatedRequest = Request & {
-    auth?: AuthPrincipal;
-};
+export type AuthenticatedRequest = Request & { auth?: AuthPrincipal };
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -63,11 +59,10 @@ export class JwtAuthGuard implements CanActivate {
 
         try {
             payload = await this.jwtService.verifyAsync<AccessTokenPayload>(match[1]);
-        }
-        catch (error) {
+        } catch (error) {
             if (
-                error instanceof Error &&
-                error.name === 'TokenExpiredError'
+                error instanceof Error
+                && error.name === 'TokenExpiredError'
             ) {
                 throw this.unauthorized(AUTH_ERRORS.ACCESS_TOKEN_EXPIRED);
             }
@@ -76,15 +71,13 @@ export class JwtAuthGuard implements CanActivate {
         }
 
         if (
-            payload.typ !== 'access' ||
-            !UUID_PATTERN.test(payload.sub)
+            payload.typ !== 'access'
+            || !UUID_PATTERN.test(payload.sub)
         ) {
             throw this.unauthorized(AUTH_ERRORS.INVALID_ACCESS_TOKEN);
         }
 
-        request.auth = {
-            userId: payload.sub,
-        };
+        request.auth = { userId: payload.sub };
 
         return true;
     }

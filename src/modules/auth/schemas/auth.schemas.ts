@@ -27,15 +27,16 @@ export const registerInputSchema = z.strictObject({
 
 export const loginInputSchema = registerInputSchema;
 
-export const refreshTokenInputSchema = z.strictObject({
-    refreshToken: refreshTokenSchema,
-});
+export const refreshTokenInputSchema = z.strictObject({ refreshToken: refreshTokenSchema });
 
 export const changePasswordInputSchema = z.strictObject({
     oldPassword: passwordSchema,
     newPassword: passwordSchema,
 }).refine(
-    ({ oldPassword, newPassword }) =>
+    ({
+        oldPassword,
+        newPassword,
+    }) =>
         oldPassword !== newPassword,
     {
         path: ['newPassword'],

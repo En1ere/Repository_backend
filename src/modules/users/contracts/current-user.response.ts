@@ -1,5 +1,5 @@
 import type { Schemes, Themes } from '../types/index.js';
-import type {UserRole, UserStatus} from '../entities/user.entity.js';
+import type { UserRole, UserStatus } from '../entities/user.entity.js';
 
 export type SettingsResponse = {
     theme: Themes;
@@ -16,11 +16,9 @@ export type CurrentUserResponse = {
 };
 
 export type LoginResponse = {
-    user: CurrentUserResponse,
-    accessToken: string,
-    refreshToken: string
-}
+    user: CurrentUserResponse;
+    accessToken: string;
+    refreshToken: string;
+};
 
-export type LogoutResponse = {
-    loggedOut: true
-}
+export type LogoutResponse = { loggedOut: true };

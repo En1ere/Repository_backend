@@ -1,7 +1,7 @@
 export enum Themes {
     LIGHT = 'light',
     DARK = 'dark',
-    SYSTEM = 'system'
+    SYSTEM = 'system',
 }
 
 export enum Schemes {
@@ -10,5 +10,5 @@ export enum Schemes {
     ONYX = 'onyx',
     EMERALD = 'emerald',
     CITRINE = 'citrine',
-    AMETHYST = 'amethyst'
+    AMETHYST = 'amethyst',
 }

@@ -11,9 +11,7 @@ import {
 import { UserEntity } from '../../users/entities/user.entity.js';
 
 @Entity('PasswordRecoverySession')
-@Index('password_recovery_session_active_idx', ['expiresAt'], {
-    where: '"consumedAt" IS NULL',
-})
+@Index('password_recovery_session_active_idx', ['expiresAt'], { where: '"consumedAt" IS NULL' })
 @Check('CHK_recovery_session_failed_attempts', `"failedAttempts" >= 0`)
 @Check('CHK_recovery_session_expires', `"expiresAt" > "createdAt"`)
 @Check(
@@ -32,27 +30,50 @@ export class PasswordRecoverySessionEntity {
     userId!: string;
 
     @ManyToOne(() => UserEntity, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'userId', referencedColumnName: 'id' })
+    @JoinColumn({
+        name: 'userId',
+        referencedColumnName: 'id',
+    })
     user!: UserEntity;
 
-    @Column({ type: 'text', select: false, unique: true })
+    @Column({
+        type: 'text',
+        select: false,
+        unique: true,
+    })
     sessionHash!: string;
 
-    @Column({ type: 'text', select: false, nullable: true })
+    @Column({
+        type: 'text',
+        select: false,
+        nullable: true,
+    })
     deliveryCodeHash!: string | null;
 
-    @Column({ type: 'integer', default: 0 })
+    @Column({
+        type: 'integer',
+        default: 0,
+    })
     failedAttempts!: number;
 
     @Column({ type: 'timestamptz' })
     expiresAt!: Date;
 
-    @Column({ type: 'timestamptz', nullable: true })
+    @Column({
+        type: 'timestamptz',
+        nullable: true,
+    })
     verifiedAt!: Date | null;
 
-    @Column({ type: 'timestamptz', nullable: true })
+    @Column({
+        type: 'timestamptz',
+        nullable: true,
+    })
     consumedAt!: Date | null;
 
-    @CreateDateColumn({ type: 'timestamptz', default: () => 'now()' })
+    @CreateDateColumn({
+        type: 'timestamptz',
+        default: () => 'now()',
+    })
     createdAt!: Date;
 }

@@ -6,7 +6,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { UserEntity } from '../users/entities/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import { SessionsRepository } from './sessions.repository.js';
-import {CurrentUserResponse, LoginResponse, LogoutResponse} from "../users/contracts/current-user.response.js";
+import { CurrentUserResponse, LoginResponse, LogoutResponse } from '../users/contracts/current-user.response.js';
 
 export type RegisterInput = {
     login: string;
@@ -15,9 +15,7 @@ export type RegisterInput = {
 
 export type LoginInput = RegisterInput;
 
-export type RefreshTokenInput = {
-    refreshToken: string;
-};
+export type RefreshTokenInput = { refreshToken: string };
 
 export type ChangePasswordInput = {
     oldPassword: string;
@@ -42,12 +40,10 @@ export class AuthService {
 
     async register(input: RegisterInput): Promise<CurrentUserResponse> {
         const login = input.login.trim().toLowerCase();
-        const passwordHash = await argon2.hash(input.password, {
-            type: argon2.argon2id,
-        });
+        const passwordHash = await argon2.hash(input.password, { type: argon2.argon2id });
         const user = await this.usersService.create(login, passwordHash);
 
-        return await this.usersService.buildCurrentUserResponse(user.id, user, true);
+        return await this.usersService.buildCurrentUserResponse(user);
     }
 
     async login(input: LoginInput): Promise<LoginResponse> {
@@ -94,14 +90,14 @@ export class AuthService {
         return { loggedOut: true as const };
     }
 
-    async recoverPassword(input: string) {
+    async recoverPassword(_input: string) {
         // todo
-        return 'todo'
+        return 'todo';
     }
 
-    async changePassword(userId:string, input: ChangePasswordInput) {
+    async changePassword(_userId: string, _input: ChangePasswordInput) {
         // todo
-        return 'todo'
+        return 'todo';
     }
 
     private async createTokenPair(user: UserEntity): Promise<LoginResponse> {
@@ -125,7 +121,7 @@ export class AuthService {
 
     private async buildTokenPair(user: UserEntity, sessionId: string, refreshSecret: string): Promise<LoginResponse> {
         return {
-            user: await this.usersService.buildCurrentUserResponse(user.id, user, true),
+            user: await this.usersService.buildCurrentUserResponse(user),
             accessToken: await this.jwtService.signAsync({
                 sub: user.id,
                 sid: sessionId,
@@ -141,14 +137,17 @@ export class AuthService {
         const secret = token.slice(separatorIndex + 1);
 
         if (
-            separatorIndex <= 0 ||
-            !UUID_PATTERN.test(sessionId) ||
-            secret.length < 32
+            separatorIndex <= 0
+            || !UUID_PATTERN.test(sessionId)
+            || secret.length < 32
         ) {
             throw new UnauthorizedException({ code: 'INVALID_REFRESH_TOKEN' });
         }
 
-        return { sessionId, secret };
+        return {
+            sessionId,
+            secret,
+        };
     }
 
     private hashToken(token: string): string {

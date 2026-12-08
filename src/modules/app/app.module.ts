@@ -1,16 +1,16 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
-import {HealthModule} from "../health/health.module.js";
-import {ConfigModule} from "@nestjs/config";
-import {TypeOrmModule} from "@nestjs/typeorm";
-import {buildTypeOrmOptions} from "../../database/typeorm-options.js";
-import {UsersModule} from "../users/users.module.js";
-import {AuthModule} from "../auth/auth.module.js";
-import {APP_FILTER, APP_INTERCEPTOR} from "@nestjs/core";
-import {GlobalExceptionFilter} from "./http/global-exception.filter.js";
-import {SuccessResponseInterceptor} from "./http/success-response.interceptor.js";
-import {envSchema} from "../../config/env.schema.js";
+import { HealthModule } from '../health/health.module.js';
+import { ConfigModule } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { buildTypeOrmOptions } from '../../database/typeorm-options.js';
+import { UsersModule } from '../users/users.module.js';
+import { AuthModule } from '../auth/auth.module.js';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
+import { GlobalExceptionFilter } from './http/global-exception.filter.js';
+import { SuccessResponseInterceptor } from './http/success-response.interceptor.js';
+import { envSchema } from '../../config/env.schema.js';
 
 @Module({
     imports: [
@@ -22,7 +22,7 @@ import {envSchema} from "../../config/env.schema.js";
             ...buildTypeOrmOptions(),
             autoLoadEntities: true,
             entities: [],
-            migrations: []
+            migrations: [],
         }),
         UsersModule,
         AuthModule,

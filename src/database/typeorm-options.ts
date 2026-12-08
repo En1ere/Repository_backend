@@ -1,4 +1,4 @@
-import { DataSourceOptions } from 'typeorm';
+import type { DataSourceOptions } from 'typeorm';
 
 export type PostgresOptions = Extract<DataSourceOptions, { type: 'postgres' }>;
 

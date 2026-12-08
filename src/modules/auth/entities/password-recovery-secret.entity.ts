@@ -17,27 +17,51 @@ export class PasswordRecoverySecretEntity {
     userId!: string;
 
     @OneToOne(() => UserEntity, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'userId', referencedColumnName: 'id' })
+    @JoinColumn({
+        name: 'userId',
+        referencedColumnName: 'id',
+    })
     user!: UserEntity;
 
-    @Column({ type: 'text', select: false })
+    @Column({
+        type: 'text',
+        select: false,
+    })
     recoveryCodeHash!: string;
 
-    @Column({ type: 'text', select: false })
+    @Column({
+        type: 'text',
+        select: false,
+    })
     codeWordHash!: string;
 
-    @Column({ type: 'integer', default: 1 })
+    @Column({
+        type: 'integer',
+        default: 1,
+    })
     version!: number;
 
-    @Column({ type: 'integer', default: 0 })
+    @Column({
+        type: 'integer',
+        default: 0,
+    })
     failedAttempts!: number;
 
-    @Column({ type: 'timestamptz', nullable: true })
+    @Column({
+        type: 'timestamptz',
+        nullable: true,
+    })
     lockedUntil!: Date | null;
 
-    @CreateDateColumn({ type: 'timestamptz', default: () => 'now()' })
+    @CreateDateColumn({
+        type: 'timestamptz',
+        default: () => 'now()',
+    })
     createdAt!: Date;
 
-    @Column({ type: 'timestamptz', default: () => 'now()' })
+    @Column({
+        type: 'timestamptz',
+        default: () => 'now()',
+    })
     rotatedAt!: Date;
 }

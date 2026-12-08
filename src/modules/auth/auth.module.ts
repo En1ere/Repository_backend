@@ -7,8 +7,8 @@ import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { SessionEntity } from './entities/session.entity.js';
 import { SessionsRepository } from './sessions.repository.js';
-import {APP_GUARD} from "@nestjs/core";
-import {JwtAuthGuard} from "./guards/jwt-auth.guard.js";
+import { APP_GUARD } from '@nestjs/core';
+import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 
 @Module({
     imports: [
@@ -26,9 +26,7 @@ import {JwtAuthGuard} from "./guards/jwt-auth.guard.js";
                         ),
                     ),
                 },
-                verifyOptions: {
-                    algorithms: ['HS256'],
-                },
+                verifyOptions: { algorithms: ['HS256'] },
             }),
         }),
     ],

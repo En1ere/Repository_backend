@@ -19,18 +19,31 @@ export class SessionEntity {
     userId!: string;
 
     @ManyToOne(() => UserEntity, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'userId', referencedColumnName: 'id' })
+    @JoinColumn({
+        name: 'userId',
+        referencedColumnName: 'id',
+    })
     user!: UserEntity;
 
-    @Column({ type: 'text', select: false, unique: true })
+    @Column({
+        type: 'text',
+        select: false,
+        unique: true,
+    })
     sessionHash!: string;
 
     @Column({ type: 'timestamptz' })
     expiresAt!: Date;
 
-    @Column({ type: 'timestamptz', nullable: true })
+    @Column({
+        type: 'timestamptz',
+        nullable: true,
+    })
     revokedAt!: Date | null;
 
-    @CreateDateColumn({ type: 'timestamptz', default: () => 'now()' })
+    @CreateDateColumn({
+        type: 'timestamptz',
+        default: () => 'now()',
+    })
     createdAt!: Date;
 }
