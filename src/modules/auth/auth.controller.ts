@@ -1,10 +1,5 @@
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
-import {
-    AuthService,
-    type LoginInput,
-    type RefreshTokenInput,
-    type RegisterInput,
-} from './auth.service.js';
+import { AuthService, type LoginInput, type RefreshTokenInput, type RegisterInput } from './auth.service.js';
 import { Public } from './decorators/public.decorator.js';
 import { CurrentUserId } from './decorators/current-user-id.decorator.js';
 import {
@@ -60,13 +55,16 @@ export class AuthController {
     }
 
     @Post('changePassword')
-    @HttpCode(200)
-    changePassword(
+    @HttpCode(204)
+    async changePassword(
         @CurrentUserId() userId: string,
         @Body({ schema: changePasswordInputSchema })
         input: ChangePasswordInput,
-    ) {
-        return this.authService.changePassword(userId, input);
+    ): Promise<void> {
+        await this.authService.changePassword(
+            userId,
+            input,
+        );
     }
 
     @Post('recoverPassword')

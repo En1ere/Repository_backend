@@ -23,6 +23,16 @@ export const AUTH_ERRORS = {
         code: 'INVALID_REFRESH_TOKEN',
         message: 'Refresh token is invalid',
     },
+
+    INVALID_CURRENT_PASSWORD: {
+        code: 'INVALID_CURRENT_PASSWORD',
+        message: 'Current password is invalid',
+    },
+
+    PASSWORD_CHANGE_CONFLICT: {
+        code: 'PASSWORD_CHANGE_CONFLICT',
+        message: 'Password was changed concurrently',
+    },
 } as const;
 
 export type AuthError = (typeof AUTH_ERRORS)[keyof typeof AUTH_ERRORS];

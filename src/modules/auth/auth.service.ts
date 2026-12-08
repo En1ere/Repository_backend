@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
@@ -7,6 +7,8 @@ import { UserEntity } from '../users/entities/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import { SessionsRepository } from './sessions.repository.js';
 import { CurrentUserResponse, LoginResponse, LogoutResponse } from '../users/contracts/current-user.response.js';
+import { AuthCredentialsRepository } from './auth-credentials.repository.js';
+import { AUTH_ERRORS } from './types/auth-errors.js';
 
 export type RegisterInput = {
     login: string;
@@ -34,6 +36,7 @@ export class AuthService {
     constructor(
         private readonly usersService: UsersService,
         private readonly sessionsRepository: SessionsRepository,
+        private readonly authCredentialsRepository: AuthCredentialsRepository,
         private readonly jwtService: JwtService,
         private readonly configService: ConfigService,
     ) {}
@@ -95,9 +98,31 @@ export class AuthService {
         return 'todo';
     }
 
-    async changePassword(_userId: string, _input: ChangePasswordInput) {
-        // todo
-        return 'todo';
+    async changePassword(userId: string, input: ChangePasswordInput): Promise<void> {
+        const credentials = await this.authCredentialsRepository.findActiveByUserId(userId);
+
+        const currentPasswordValid = credentials
+            ? await argon2.verify(credentials.passwordHash, input.oldPassword)
+            : false;
+
+        if (!credentials || !currentPasswordValid) {
+            throw new BadRequestException(AUTH_ERRORS.INVALID_CURRENT_PASSWORD);
+        }
+
+        const newPasswordHash = await argon2.hash(input.newPassword, { type: argon2.argon2id });
+
+        const changed = await this.authCredentialsRepository
+            .replacePasswordAndRevokeSessions({
+                userId,
+                expectedPasswordHash: credentials.passwordHash,
+                newPasswordHash,
+            });
+
+        if (!changed) {
+            throw new ConflictException(
+                AUTH_ERRORS.PASSWORD_CHANGE_CONFLICT,
+            );
+        }
     }
 
     private async createTokenPair(user: UserEntity): Promise<LoginResponse> {
