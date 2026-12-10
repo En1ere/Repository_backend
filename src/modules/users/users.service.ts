@@ -1,18 +1,24 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import {
-    LoginAlreadyUsedError,
-    UserForAuth,
-    UsersRepository,
-} from './users.repository.js';
+    ConflictException,
+    ForbiddenException,
+    Injectable,
+    InternalServerErrorException,
+    Logger,
+    NotFoundException,
+} from '@nestjs/common';
+import { LoginAlreadyUsedError, UserForAuth, UsersRepository } from './users.repository.js';
 import { UserEntity } from './entities/user.entity.js';
 import { toCurrentUserResponse } from './lib/util.js';
 import { UsersPolicy } from './polices/user.policy.js';
 import { CurrentUserResponse } from './contracts/current-user.response.js';
 import { SettingsEntity } from './entities/settings.entity.js';
 import type { UpdateSettingsInput } from './schemas/users.schemas.js';
+import { USER_ERRORS } from './types/user-errors.js';
 
 @Injectable()
 export class UsersService {
+    private readonly logger = new Logger(UsersService.name);
+
     constructor(
         private readonly usersPolicy: UsersPolicy,
         private readonly usersRepository: UsersRepository,
@@ -32,8 +38,9 @@ export class UsersService {
         }
     }
 
-    async updateSettingsByUserInput(userId: string, input: UpdateSettingsInput): Promise<SettingsEntity | null> {
-        return await this.usersRepository.updateSettingsByUserInput(userId, input);
+    async updateSettingsByUserInput(userId: string, input: UpdateSettingsInput): Promise<SettingsEntity> {
+        const settings = await this.usersRepository.updateSettingsByUserInput(userId, input);
+        return this.requireSettings(settings, userId);
     }
 
     findById(id: string): Promise<UserEntity | null> {
@@ -102,6 +109,14 @@ export class UsersService {
     async buildCurrentUserResponse(user: UserEntity): Promise<CurrentUserResponse> {
         const settings = await this.usersRepository.findSettingById(user.id);
 
-        return toCurrentUserResponse(user, settings);
+        return toCurrentUserResponse(user, this.requireSettings(settings, user.id));
+    }
+
+    private requireSettings(settings: SettingsEntity | null, userId: string): SettingsEntity {
+        if (settings) {
+            return settings;
+        }
+        this.logger.error(`Settings are missing for user ${userId}`);
+        throw new InternalServerErrorException(USER_ERRORS.SETTINGS_INVARIANT_VIOLATION);
     }
 }

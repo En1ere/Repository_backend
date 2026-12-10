@@ -32,8 +32,8 @@ export class UsersRepository {
         private readonly dataSource: DataSource,
     ) {}
 
-    findSettingById(userId: string): Promise<SettingsEntity> {
-        return this.dataSource.getRepository(SettingsEntity).findOneByOrFail({ userId });
+    findSettingById(userId: string): Promise<SettingsEntity | null> {
+        return this.dataSource.getRepository(SettingsEntity).findOneBy({ userId });
     }
 
     async updateSettingsByUserInput(userId: string, input: UpdateSettingsInput): Promise<SettingsEntity | null> {

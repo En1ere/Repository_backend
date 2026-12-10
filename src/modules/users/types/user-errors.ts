@@ -4,9 +4,9 @@ export const USER_ERRORS = {
         message: 'User was not found',
     },
 
-    SETTINGS_NOT_FOUND: {
-        code: 'SETTINGS_NOT_FOUND',
-        message: 'User settings were not found',
+    SETTINGS_INVARIANT_VIOLATION: {
+        code: 'SETTINGS_INVARIANT_VIOLATION',
+        message: 'User settings are missing',
     },
 
     LOGIN_ALREADY_USED: {

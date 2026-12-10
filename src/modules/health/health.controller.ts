@@ -5,12 +5,19 @@ import { Public } from '../auth/decorators/public.decorator.js';
 export type HealthResponse = { status: string };
 
 @Controller('health')
+@Public()
 export class HealthController {
-    constructor(private readonly healService: HealthService) {}
+    constructor(
+        private readonly healthService: HealthService,
+    ) {}
 
-    @Get()
-    @Public()
-    check(): HealthResponse {
-        return this.healService.check();
+    @Get('live')
+    live(): HealthResponse {
+        return this.healthService.live();
+    }
+
+    @Get('ready')
+    ready(): Promise<HealthResponse> {
+        return this.healthService.ready();
     }
 }
