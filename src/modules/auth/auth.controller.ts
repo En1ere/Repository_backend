@@ -14,7 +14,28 @@ import {
 } from './schemas/auth.schemas.js';
 import { CurrentUserResponse, LoginResponse, LogoutResponse } from '../users/contracts/current-user.response.js';
 import { hours, minutes, Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import {
+    ApiBadRequestResponse,
+    ApiBearerAuth,
+    ApiConflictResponse,
+    ApiCreatedResponse,
+    ApiExcludeEndpoint,
+    ApiNoContentResponse,
+    ApiOkResponse,
+    ApiOperation,
+    ApiPayloadTooLargeResponse,
+    ApiTags,
+    ApiTooManyRequestsResponse,
+    ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+import {
+    CURRENT_USER_RESPONSE_SCHEMA,
+    ERROR_RESPONSE_SCHEMA,
+    LOGIN_RESPONSE_SCHEMA,
+    LOGOUT_RESPONSE_SCHEMA,
+} from '../../config/swagger.schemas.js';
 
+@ApiTags('auth')
 @Controller('auth')
 @UseGuards(ThrottlerGuard)
 export class AuthController {
@@ -26,6 +47,12 @@ export class AuthController {
     }})
     @Post('register')
     @Public()
+    @ApiOperation({ summary: 'Register a new user' })
+    @ApiCreatedResponse({ schema: CURRENT_USER_RESPONSE_SCHEMA })
+    @ApiBadRequestResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiConflictResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiPayloadTooLargeResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiTooManyRequestsResponse({ schema: ERROR_RESPONSE_SCHEMA })
     register(
         @Body({ schema: registerInputSchema })
         input: RegisterInput,
@@ -40,6 +67,12 @@ export class AuthController {
     @Post('login')
     @Public()
     @HttpCode(200)
+    @ApiOperation({ summary: 'Sign in' })
+    @ApiOkResponse({ schema: LOGIN_RESPONSE_SCHEMA })
+    @ApiBadRequestResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiUnauthorizedResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiPayloadTooLargeResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiTooManyRequestsResponse({ schema: ERROR_RESPONSE_SCHEMA })
     login(
         @Body({ schema: loginInputSchema })
         input: LoginInput,
@@ -54,6 +87,12 @@ export class AuthController {
     @Post('refresh')
     @Public()
     @HttpCode(200)
+    @ApiOperation({ summary: 'Rotate refresh token' })
+    @ApiOkResponse({ schema: LOGIN_RESPONSE_SCHEMA })
+    @ApiBadRequestResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiUnauthorizedResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiPayloadTooLargeResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiTooManyRequestsResponse({ schema: ERROR_RESPONSE_SCHEMA })
     refresh(
         @Body({ schema: refreshTokenInputSchema })
         input: RefreshTokenInput,
@@ -68,6 +107,12 @@ export class AuthController {
     @Post('logout')
     @Public()
     @HttpCode(200)
+    @ApiOperation({ summary: 'Revoke refresh session' })
+    @ApiOkResponse({ schema: LOGOUT_RESPONSE_SCHEMA })
+    @ApiBadRequestResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiUnauthorizedResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiPayloadTooLargeResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiTooManyRequestsResponse({ schema: ERROR_RESPONSE_SCHEMA })
     logout(
         @Body({ schema: refreshTokenInputSchema })
         input: RefreshTokenInput,
@@ -81,6 +126,14 @@ export class AuthController {
     }})
     @Post('changePassword')
     @HttpCode(204)
+    @ApiOperation({ summary: 'Change current user password' })
+    @ApiBearerAuth('access-token')
+    @ApiNoContentResponse({ description: 'Password changed' })
+    @ApiBadRequestResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiUnauthorizedResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiConflictResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiPayloadTooLargeResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiTooManyRequestsResponse({ schema: ERROR_RESPONSE_SCHEMA })
     async changePassword(
         @CurrentUserId() userId: string,
         @Body({ schema: changePasswordInputSchema })
@@ -95,6 +148,7 @@ export class AuthController {
     @Post('recoverPassword')
     @Public()
     @HttpCode(200)
+    @ApiExcludeEndpoint()
     recoverPassword(@Body() input: string) {
         return this.authService.recoverPassword(input);
     }
