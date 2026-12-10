@@ -11,6 +11,7 @@ import { SessionEntity } from './entities/session.entity.js';
 import { SessionsRepository } from './sessions.repository.js';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { minutes, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
     imports: [
@@ -34,11 +35,19 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
                 verifyOptions: { algorithms: ['HS256'] },
             }),
         }),
+        ThrottlerModule.forRoot([
+            {
+                name: 'auth',
+                ttl: minutes(1),
+                limit: 30,
+            },
+        ]),
     ],
     controllers: [AuthController],
     providers: [
         AuthCredentialsRepository,
         SessionsRepository,
+        ThrottlerGuard,
         AuthService,
         {
             provide: APP_GUARD,

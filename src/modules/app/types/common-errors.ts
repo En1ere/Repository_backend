@@ -13,4 +13,14 @@ export const COMMON_ERRORS = {
         code: 'INTERNAL_ERROR',
         message: 'Internal server error',
     },
+
+    PAYLOAD_TOO_LARGE: {
+        code: 'PAYLOAD_TOO_LARGE',
+        message: 'Request body is too large',
+    },
+
+    RATE_LIMIT_EXCEEDED: {
+        code: 'RATE_LIMIT_EXCEEDED',
+        message: 'Too many requests',
+    },
 } as const;

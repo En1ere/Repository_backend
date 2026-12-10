@@ -3,24 +3,54 @@ import { AppModule } from './modules/app/app.module.js';
 import { setupSwagger } from './config/swagger.js';
 import { BadRequestException, StandardSchemaValidationPipe } from '@nestjs/common';
 import { COMMON_ERRORS } from './modules/app/types/common-errors.js';
+import { ConfigService } from '@nestjs/config';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 
 async function bootstrap() {
-    const app = await NestFactory.create(AppModule);
+    const app = await NestFactory.create<NestExpressApplication>(AppModule);
+    const config = app.get(ConfigService);
 
-    app.useGlobalPipes(
-        new StandardSchemaValidationPipe({exceptionFactory: (issues) => new BadRequestException({
-            ...COMMON_ERRORS.VALIDATION_ERROR,
-            details: issues.map((issue) => ({
-                path: issue.path?.map((part) => typeof part === 'object' ? part.key : part).join('.'),
-                message: issue.message,
-            })),
-        })}),
-    );
+    app.useSecurityHeaders();
+
+    const bodyLimit = config.getOrThrow<string>('HTTP_BODY_LIMIT');
+
+    app.useBodyParser('json', { limit: bodyLimit });
+    app.useBodyParser('urlencoded', {
+        extended: false,
+        limit: bodyLimit,
+    });
+
+    const allowedOrigins = config.getOrThrow<string[]>('CORS_ORIGINS');
+
+    app.enableCors({
+        origin: allowedOrigins,
+        methods: [
+            'GET',
+            'POST',
+            'PATCH',
+            'DELETE',
+            'OPTIONS',
+        ],
+        allowedHeaders: [
+            'Authorization',
+            'Content-Type',
+        ],
+        credentials: false,
+        maxAge: 86_400,
+    });
+
+    app.useGlobalPipes(new StandardSchemaValidationPipe({exceptionFactory: (issues) => new BadRequestException({
+        ...COMMON_ERRORS.VALIDATION_ERROR,
+        details: issues.map((issue) => ({
+            path: issue.path?.map((part) => typeof part === 'object' ? part.key : part).join('.'),
+            message: issue.message,
+        })),
+    })}));
 
     app.setGlobalPrefix('api');
     setupSwagger(app);
 
-    await app.listen(process.env.PORT ?? 3000);
+    await app.listen(config.getOrThrow<number>('PORT'));
 }
 
 await bootstrap();
