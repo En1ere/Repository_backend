@@ -3,8 +3,10 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 export function setupSwagger(app: INestApplication): void {
     const config = new DocumentBuilder()
-        .setTitle('Repository API')
-        .setDescription('Authentication, users, settings and health API')
+        .setTitle('Things and Storage Registry API')
+        .setDescription(
+            'Backend API for the things and storage registry. Current version provides authentication, users and settings.',
+        )
         .setVersion('1.0')
         .addBearerAuth(
             {
@@ -23,9 +25,9 @@ export function setupSwagger(app: INestApplication): void {
         app,
         config,
         { operationIdFactory: (
-            _controllerKey,
+            controllerKey,
             methodKey,
-        ) => methodKey },
+        ) => `${controllerKey}_${methodKey}` },
     );
 
     SwaggerModule.setup('api/docs', app, document, { swaggerOptions: { persistAuthorization: false } });

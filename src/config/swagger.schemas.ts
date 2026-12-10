@@ -1,5 +1,8 @@
 import type { SchemaObject } from '@nestjs/swagger';
-import { USER_STATUSES } from '../modules/users/entities/user.entity.js';
+import {
+    USER_ROLES,
+    USER_STATUSES,
+} from '../modules/users/entities/user.entity.js';
 import { Schemes, Themes } from '../modules/users/types/index.js';
 
 const PUBLIC_SETTINGS_SCHEMA: SchemaObject = {
@@ -43,10 +46,7 @@ const CURRENT_USER_SCHEMA: SchemaObject = {
         settings: PUBLIC_SETTINGS_SCHEMA,
         role: {
             type: 'string',
-            enum: [
-                'user',
-                'admin',
-            ],
+            enum: [...USER_ROLES],
         },
         createdAt: {
             type: 'string',
@@ -122,15 +122,10 @@ export const LOGOUT_RESPONSE_SCHEMA = dataEnvelopeSchema({
 export const SETTINGS_RESPONSE_SCHEMA = dataEnvelopeSchema({
     type: 'object',
     required: [
-        'userId',
         'theme',
         'scheme',
     ],
     properties: {
-        userId: {
-            type: 'string',
-            format: 'uuid',
-        },
         theme: {
             type: 'string',
             enum: Object.values(Themes),

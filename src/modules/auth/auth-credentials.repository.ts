@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { AuthCredentialsEntity } from './entities/authCredentials.entity.js';
+import { AuthCredentialsEntity } from './entities/auth-credentials.entity.js';
 import { SessionEntity } from './entities/session.entity.js';
 
 export type PasswordCredential = { passwordHash: string };

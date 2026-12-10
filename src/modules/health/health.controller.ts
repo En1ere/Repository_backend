@@ -1,5 +1,8 @@
 import { Controller, Get } from '@nestjs/common';
-import { HealthService } from './health.service.js';
+import {
+    HealthService,
+    type HealthResponse,
+} from './health.service.js';
 import { Public } from '../auth/decorators/public.decorator.js';
 import {
     ApiOkResponse,
@@ -11,8 +14,6 @@ import {
     ERROR_RESPONSE_SCHEMA,
     HEALTH_RESPONSE_SCHEMA,
 } from '../../config/swagger.schemas.js';
-
-export type HealthResponse = { status: string };
 
 @ApiTags('health')
 @Controller('health')

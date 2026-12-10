@@ -13,4 +13,14 @@ export const USER_ERRORS = {
         code: 'LOGIN_ALREADY_USED',
         message: 'Login is already used',
     },
+
+    USER_ACCESS_FORBIDDEN: {
+        code: 'USER_ACCESS_FORBIDDEN',
+        message: 'You cannot access this user',
+    },
+
+    USERS_ACCESS_FORBIDDEN: {
+        code: 'USERS_ACCESS_FORBIDDEN',
+        message: 'You cannot access users',
+    },
 } as const;

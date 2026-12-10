@@ -4,9 +4,12 @@ import { CurrentUserId } from '../auth/decorators/current-user-id.decorator.js';
 import {
     type UpdateSettingsInput,
     updateSettingsInputSchema,
+    userIdParamSchema,
 } from './schemas/users.schemas.js';
-import { CurrentUserResponse } from './contracts/current-user.response.js';
-import { SettingsEntity } from './entities/settings.entity.js';
+import type {
+    CurrentUserResponse,
+    SettingsResponse,
+} from './contracts/current-user.response.js';
 import {
     ApiBadRequestResponse,
     ApiBearerAuth,
@@ -41,30 +44,31 @@ export class UsersController {
     async getMe(
         @CurrentUserId() userId: string,
     ): Promise<CurrentUserResponse> {
-        return await this.usersService.getPublicUserById(userId, userId);
+        return this.usersService.getUserDetailsById(userId, userId);
     }
 
     @Get(':id')
     @ApiOperation({ summary: 'Get user by id' })
     @ApiOkResponse({ schema: CURRENT_USER_RESPONSE_SCHEMA })
+    @ApiBadRequestResponse({ schema: ERROR_RESPONSE_SCHEMA })
     @ApiForbiddenResponse({ schema: ERROR_RESPONSE_SCHEMA })
     @ApiNotFoundResponse({ schema: ERROR_RESPONSE_SCHEMA })
     async getUserById(
         @CurrentUserId() actorUserId: string,
-        @Param('id') id: string,
+        @Param('id', { schema: userIdParamSchema })
+        id: string,
     ): Promise<CurrentUserResponse> {
-        return await this.usersService.getPublicUserById(actorUserId, id);
+        return this.usersService.getUserDetailsById(actorUserId, id);
     }
 
     @Get()
     @ApiOperation({ summary: 'Get all users' })
     @ApiOkResponse({ schema: USERS_RESPONSE_SCHEMA })
     @ApiForbiddenResponse({ schema: ERROR_RESPONSE_SCHEMA })
-    @ApiNotFoundResponse({ schema: ERROR_RESPONSE_SCHEMA })
     async getAllUsers(
         @CurrentUserId() actorUserId: string,
     ): Promise<CurrentUserResponse[]> {
-        return await this.usersService.getAllPublicUsers(actorUserId);
+        return this.usersService.getAllPublicUsers(actorUserId);
     }
 
     @Patch('updateSettings')
@@ -76,7 +80,7 @@ export class UsersController {
         @CurrentUserId() userId: string,
         @Body({ schema: updateSettingsInputSchema })
         input: UpdateSettingsInput,
-    ): Promise<SettingsEntity> {
-        return await this.usersService.updateSettingsByUserInput(userId, input);
+    ): Promise<SettingsResponse> {
+        return this.usersService.updateSettingsByUserInput(userId, input);
     }
 }

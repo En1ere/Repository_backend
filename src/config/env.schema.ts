@@ -1,9 +1,46 @@
 import { z } from 'zod';
 
 const originSchema = z.url().refine(
-    (value) => new URL(value).origin === value,
-    'CORS origin must not contain path or trailing slash',
+    (value) => {
+        const url = new URL(value);
+        return (
+            (url.protocol === 'http:' || url.protocol === 'https:')
+            && url.origin === value
+        );
+    },
+    'CORS origin must use HTTP(S) and must not contain path or trailing slash',
 );
+
+const jwtAccessSecretSchema = z
+    .string()
+    .min(32)
+    .refine(
+        (value) => value !== 'replace-with-at-least-32-random-bytes',
+        'JWT_ACCESS_SECRET must be replaced with a random secret',
+    );
+
+const BODY_LIMIT_PATTERN = /^(\d+)(b|kb|mb)$/i;
+const MAX_BODY_SIZE_BYTES = 10 * 1024 * 1024;
+
+const bodyLimitSchema = z
+    .string()
+    .regex(BODY_LIMIT_PATTERN)
+    .refine((value) => {
+        const match = BODY_LIMIT_PATTERN.exec(value);
+        if (!match) {
+            return false;
+        }
+
+        const amount = Number(match[1]);
+        const unit = match[2].toLowerCase();
+        const multiplier = unit === 'mb'
+            ? 1024 * 1024
+            : unit === 'kb'
+                ? 1024
+                : 1;
+
+        return amount > 0 && amount * multiplier <= MAX_BODY_SIZE_BYTES;
+    }, 'HTTP_BODY_LIMIT must be greater than 0 and no larger than 10mb');
 
 export const envSchema = z
     .object({
@@ -29,7 +66,7 @@ export const envSchema = z
         DB_NAME: z.string().min(1),
         DB_SSL: z.enum(['true', 'false']).default('false'),
 
-        JWT_ACCESS_SECRET: z.string().min(32),
+        JWT_ACCESS_SECRET: jwtAccessSecretSchema,
         JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive(),
         JWT_REFRESH_TTL_SECONDS: z.coerce.number().int().positive(),
 
@@ -43,6 +80,6 @@ export const envSchema = z
                     .filter(Boolean))
             .pipe(z.array(originSchema).min(1)),
 
-        HTTP_BODY_LIMIT: z.string().regex(/^\d+(?:b|kb|mb)$/i).default('32kb'),
+        HTTP_BODY_LIMIT: bodyLimitSchema.default('32kb'),
     })
     .loose();

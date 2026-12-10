@@ -9,10 +9,11 @@ import {
 } from 'typeorm';
 
 export const USER_STATUSES = ['active', 'locked', 'deletionPending'] as const;
+export const USER_ROLES = ['user', 'admin'] as const;
 
 export type UserStatus = (typeof USER_STATUSES)[number];
 
-export type UserRole = 'user' | 'admin';
+export type UserRole = (typeof USER_ROLES)[number];
 
 @Entity({
     name: 'User',

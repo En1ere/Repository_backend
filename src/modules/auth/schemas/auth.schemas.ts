@@ -16,8 +16,17 @@ const passwordSchema = z
 const refreshTokenSchema = z
     .string()
     .max(512)
-    .regex(
-        /^[0-9a-f-]{36}\.[A-Za-z0-9_-]{32,}$/i,
+    .refine(
+        (value) => {
+            const [sessionId, secret, ...extraParts] = value.split('.');
+
+            return (
+                extraParts.length === 0
+                && z.uuid().safeParse(sessionId).success
+                && /^[A-Za-z0-9_-]{43}$/.test(secret ?? '')
+            );
+        },
+        'Invalid refresh token format',
     );
 
 export const registerInputSchema = z.strictObject({

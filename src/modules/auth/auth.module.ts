@@ -6,7 +6,7 @@ import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthCredentialsRepository } from './auth-credentials.repository.js';
 import { AuthService } from './auth.service.js';
-import { AuthCredentialsEntity } from './entities/authCredentials.entity.js';
+import { AuthCredentialsEntity } from './entities/auth-credentials.entity.js';
 import { SessionEntity } from './entities/session.entity.js';
 import { SessionsRepository } from './sessions.repository.js';
 import { APP_GUARD } from '@nestjs/core';

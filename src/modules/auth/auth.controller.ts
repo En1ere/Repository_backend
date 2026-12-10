@@ -1,4 +1,10 @@
-import { Body, Controller, HttpCode, Post, UseGuards } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    HttpCode,
+    Post,
+    UseGuards,
+} from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { Public } from './decorators/public.decorator.js';
 import { CurrentUserId } from './decorators/current-user-id.decorator.js';
@@ -12,14 +18,17 @@ import {
     type RegisterInput,
     registerInputSchema,
 } from './schemas/auth.schemas.js';
-import { CurrentUserResponse, LoginResponse, LogoutResponse } from '../users/contracts/current-user.response.js';
+import type {
+    CurrentUserResponse,
+    LoginResponse,
+    LogoutResponse,
+} from '../users/contracts/current-user.response.js';
 import { hours, minutes, Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import {
     ApiBadRequestResponse,
     ApiBearerAuth,
     ApiConflictResponse,
     ApiCreatedResponse,
-    ApiExcludeEndpoint,
     ApiNoContentResponse,
     ApiOkResponse,
     ApiOperation,
@@ -128,7 +137,7 @@ export class AuthController {
     @HttpCode(204)
     @ApiOperation({ summary: 'Change current user password' })
     @ApiBearerAuth('access-token')
-    @ApiNoContentResponse({ description: 'Password changed' })
+    @ApiNoContentResponse({ description: 'Password changed and active refresh sessions revoked' })
     @ApiBadRequestResponse({ schema: ERROR_RESPONSE_SCHEMA })
     @ApiUnauthorizedResponse({ schema: ERROR_RESPONSE_SCHEMA })
     @ApiConflictResponse({ schema: ERROR_RESPONSE_SCHEMA })
@@ -143,13 +152,5 @@ export class AuthController {
             userId,
             input,
         );
-    }
-
-    @Post('recoverPassword')
-    @Public()
-    @HttpCode(200)
-    @ApiExcludeEndpoint()
-    recoverPassword(@Body() input: string) {
-        return this.authService.recoverPassword(input);
     }
 }

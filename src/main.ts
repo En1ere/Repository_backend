@@ -18,8 +18,12 @@ async function bootstrap() {
     ]);
 
     const config = app.get(ConfigService);
+    const isProduction = config.getOrThrow<string>('NODE_ENV') === 'production';
+    const developmentContentSecurityPolicy = { directives: { upgradeInsecureRequests: null } };
 
-    app.useSecurityHeaders();
+    app.useSecurityHeaders({ contentSecurityPolicy: isProduction
+        ? true
+        : developmentContentSecurityPolicy });
 
     const bodyLimit = config.getOrThrow<string>('HTTP_BODY_LIMIT');
 
@@ -48,16 +52,24 @@ async function bootstrap() {
         maxAge: 86_400,
     });
 
-    app.useGlobalPipes(new StandardSchemaValidationPipe({exceptionFactory: (issues) => new BadRequestException({
-        ...COMMON_ERRORS.VALIDATION_ERROR,
-        details: issues.map((issue) => ({
-            path: issue.path?.map((part) => typeof part === 'object' ? part.key : part).join('.'),
-            message: issue.message,
-        })),
-    })}));
+    app.useGlobalPipes(new StandardSchemaValidationPipe({
+        transform: true,
+        exceptionFactory: (issues) => new BadRequestException({
+            ...COMMON_ERRORS.VALIDATION_ERROR,
+            details: issues.map((issue) => ({
+                path: issue.path
+                    ?.map((part) => typeof part === 'object' ? part.key : part)
+                    .join('.'),
+                message: issue.message,
+            })),
+        }),
+    }));
 
     app.setGlobalPrefix('api');
-    setupSwagger(app);
+
+    if (!isProduction) {
+        setupSwagger(app);
+    }
 
     await app.listen(config.getOrThrow<number>('PORT'));
 }

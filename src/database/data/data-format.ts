@@ -1,12 +1,18 @@
-import { USER_STATUSES, type UserStatus } from '../../modules/users/entities/user.entity.js';
+import {
+    USER_ROLES,
+    USER_STATUSES,
+    type UserRole,
+    type UserStatus,
+} from '../../modules/users/entities/user.entity.js';
 import { Schemes, Themes } from '../../modules/users/types/index.js';
 
-export const DATABASE_DATA_VERSION = 3 as const;
+export const DATABASE_DATA_VERSION = 4 as const;
 
 export type ExportedUser = {
     id: string;
     login: string;
     status: UserStatus;
+    role: UserRole;
     createdAt: string;
     updatedAt: string;
 };
@@ -173,10 +179,14 @@ function parseUser(value: unknown, index: number): ExportedUser {
     if (!USER_STATUSES.includes(item.status as UserStatus)) {
         throw new Error(`${path}.status is invalid`);
     }
+    if (!USER_ROLES.includes(item.role as UserRole)) {
+        throw new Error(`${path}.role is invalid`);
+    }
     return {
         id: requiredUuid(item.id, `${path}.id`),
         login,
         status: item.status as UserStatus,
+        role: item.role as UserRole,
         createdAt: requiredDate(item.createdAt, `${path}.createdAt`),
         updatedAt: requiredDate(item.updatedAt, `${path}.updatedAt`),
     };

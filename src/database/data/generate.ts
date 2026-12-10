@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import dataSource from '../data-source.js';
-import { AuthCredentialsEntity } from '../../modules/auth/entities/authCredentials.entity.js';
+import { AuthCredentialsEntity } from '../../modules/auth/entities/auth-credentials.entity.js';
 import { PasswordRecoverySecretEntity } from '../../modules/auth/entities/password-recovery-secret.entity.js';
 import { PasswordRecoverySessionEntity } from '../../modules/auth/entities/password-recovery-session.entity.js';
 import { SessionEntity } from '../../modules/auth/entities/session.entity.js';
@@ -75,6 +75,7 @@ async function main(): Promise<void> {
                         id: user.id,
                         login: user.login,
                         status: user.status,
+                        role: user.role,
                         createdAt: user.createdAt.toISOString(),
                         updatedAt: user.updatedAt.toISOString(),
                     })),

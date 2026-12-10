@@ -6,12 +6,22 @@ import {
     Logger,
     NotFoundException,
 } from '@nestjs/common';
-import { LoginAlreadyUsedError, UserForAuth, UsersRepository } from './users.repository.js';
-import { UserEntity } from './entities/user.entity.js';
-import { toCurrentUserResponse } from './lib/util.js';
-import { UsersPolicy } from './polices/user.policy.js';
-import { CurrentUserResponse } from './contracts/current-user.response.js';
-import { SettingsEntity } from './entities/settings.entity.js';
+import {
+    LoginAlreadyUsedError,
+    UsersRepository,
+} from './users.repository.js';
+import type { UserForAuth } from './users.repository.js';
+import type { UserEntity } from './entities/user.entity.js';
+import {
+    toCurrentUserResponse,
+    toSettingsResponse,
+} from './lib/util.js';
+import { UsersPolicy } from './policies/user.policy.js';
+import type {
+    CurrentUserResponse,
+    SettingsResponse,
+} from './contracts/current-user.response.js';
+import type { SettingsEntity } from './entities/settings.entity.js';
 import type { UpdateSettingsInput } from './schemas/users.schemas.js';
 import { USER_ERRORS } from './types/user-errors.js';
 
@@ -38,9 +48,11 @@ export class UsersService {
         }
     }
 
-    async updateSettingsByUserInput(userId: string, input: UpdateSettingsInput): Promise<SettingsEntity> {
+    async updateSettingsByUserInput(userId: string, input: UpdateSettingsInput): Promise<SettingsResponse> {
         const settings = await this.usersRepository.updateSettingsByUserInput(userId, input);
-        return this.requireSettings(settings, userId);
+        return toSettingsResponse(
+            this.requireSettings(settings, userId),
+        );
     }
 
     findById(id: string): Promise<UserEntity | null> {
@@ -59,55 +71,51 @@ export class UsersService {
         return this.usersRepository.findForAuth(login);
     }
 
-    async getPublicUserById(actorUserId: string, id: string): Promise<CurrentUserResponse> {
-        const [actor, user] = await Promise.all([
-            this.findById(actorUserId),
-            this.findById(id),
-        ]);
+    async getUserDetailsById(actorUserId: string, id: string): Promise<CurrentUserResponse> {
+        const actor = await this.findById(actorUserId);
         const allowed = actor && this.usersPolicy.canReadPrivateProfile(actor, id);
 
         if (!allowed) {
-            throw new ForbiddenException({
-                code: 'USER_ACCESS_FORBIDDEN',
-                message:
-                    'You cannot access this user',
-            });
+            throw new ForbiddenException(USER_ERRORS.USER_ACCESS_FORBIDDEN);
         }
+
+        const user = actorUserId === id
+            ? actor
+            : await this.findById(id);
 
         if (!user) {
-            throw new NotFoundException({ code: 'USER_NOT_FOUND' });
+            throw new NotFoundException(USER_ERRORS.USER_NOT_FOUND);
         }
 
-        return await this.buildCurrentUserResponse(user);
+        return this.buildCurrentUserResponse(user);
     }
 
     async getAllPublicUsers(actorUserId: string): Promise<CurrentUserResponse[]> {
         const user = await this.findById(actorUserId);
         if (!user || !this.usersPolicy.canListUsers(user)) {
-            throw new ForbiddenException({
-                code: 'USER_ACCESS_FORBIDDEN',
-                message:
-                    'You cannot access users',
-            });
+            throw new ForbiddenException(USER_ERRORS.USERS_ACCESS_FORBIDDEN);
         }
 
         const users = await this.getAllUsers();
-
-        if (users.length < 1) {
-            throw new NotFoundException({ code: 'USERS_NOT_FOUND' });
-        }
-
-        return Promise.all(
-            users.map((user) => this.buildCurrentUserResponse(user)),
+        const settings = await this.usersRepository.findSettingsByUserIds(
+            users.map(({ id }) => id),
         );
+        const settingsByUserId = new Map(
+            settings.map((item) => [item.userId, item]),
+        );
+
+        return users.map((item) => toCurrentUserResponse(
+            item,
+            this.requireSettings(settingsByUserId.get(item.id) ?? null, item.id),
+        ));
     }
 
     private loginAlreadyUsed(): ConflictException {
-        return new ConflictException({ code: 'LOGIN_ALREADY_USED' });
+        return new ConflictException(USER_ERRORS.LOGIN_ALREADY_USED);
     }
 
     async buildCurrentUserResponse(user: UserEntity): Promise<CurrentUserResponse> {
-        const settings = await this.usersRepository.findSettingById(user.id);
+        const settings = await this.usersRepository.findSettingsByUserId(user.id);
 
         return toCurrentUserResponse(user, this.requireSettings(settings, user.id));
     }

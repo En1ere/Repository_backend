@@ -9,6 +9,11 @@ export const COMMON_ERRORS = {
         message: 'Request validation failed',
     },
 
+    INVALID_JSON: {
+        code: 'INVALID_JSON',
+        message: 'Request body contains invalid JSON',
+    },
+
     INTERNAL_ERROR: {
         code: 'INTERNAL_ERROR',
         message: 'Internal server error',

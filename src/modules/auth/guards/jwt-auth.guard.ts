@@ -7,25 +7,26 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Reflector } from '@nestjs/core';
+import { z } from 'zod';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
 import {
     AUTH_ERRORS,
     type AuthError,
 } from '../types/auth-errors.js';
 
-export type AccessTokenPayload = {
-    sub: string;
-    sid: string;
-    typ: 'access';
-    iat: number;
-    exp: number;
-};
+const accessTokenPayloadSchema = z.strictObject({
+    sub: z.uuid(),
+    sid: z.uuid(),
+    typ: z.literal('access'),
+    iat: z.number().int(),
+    exp: z.number().int(),
+});
+
+export type AccessTokenPayload = z.infer<typeof accessTokenPayloadSchema>;
 
 export type AuthPrincipal = { userId: string };
 
 export type AuthenticatedRequest = Request & { auth?: AuthPrincipal };
-
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -55,10 +56,10 @@ export class JwtAuthGuard implements CanActivate {
             throw this.unauthorized(AUTH_ERRORS.ACCESS_TOKEN_REQUIRED);
         }
 
-        let payload: AccessTokenPayload;
+        let payload: unknown;
 
         try {
-            payload = await this.jwtService.verifyAsync<AccessTokenPayload>(match[1]);
+            payload = await this.jwtService.verifyAsync<Record<string, unknown>>(match[1]);
         } catch (error) {
             if (
                 error instanceof Error
@@ -70,14 +71,13 @@ export class JwtAuthGuard implements CanActivate {
             throw this.unauthorized(AUTH_ERRORS.INVALID_ACCESS_TOKEN);
         }
 
-        if (
-            payload.typ !== 'access'
-            || !UUID_PATTERN.test(payload.sub)
-        ) {
+        const parsedPayload = accessTokenPayloadSchema.safeParse(payload);
+
+        if (!parsedPayload.success) {
             throw this.unauthorized(AUTH_ERRORS.INVALID_ACCESS_TOKEN);
         }
 
-        request.auth = { userId: payload.sub };
+        request.auth = { userId: parsedPayload.data.sub };
 
         return true;
     }

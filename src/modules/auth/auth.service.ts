@@ -1,12 +1,21 @@
-import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+    BadRequestException,
+    ConflictException,
+    Injectable,
+    UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { UserEntity } from '../users/entities/user.entity.js';
+import type { UserEntity } from '../users/entities/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import { SessionsRepository } from './sessions.repository.js';
-import { CurrentUserResponse, LoginResponse, LogoutResponse } from '../users/contracts/current-user.response.js';
+import type {
+    CurrentUserResponse,
+    LoginResponse,
+    LogoutResponse,
+} from '../users/contracts/current-user.response.js';
 import { AuthCredentialsRepository } from './auth-credentials.repository.js';
 import type {
     ChangePasswordInput,
@@ -33,22 +42,20 @@ export class AuthService {
     ) {}
 
     async register(input: RegisterInput): Promise<CurrentUserResponse> {
-        const login = input.login.trim().toLowerCase();
         const passwordHash = await argon2.hash(input.password, { type: argon2.argon2id });
-        const user = await this.usersService.create(login, passwordHash);
+        const user = await this.usersService.create(input.login, passwordHash);
 
-        return await this.usersService.buildCurrentUserResponse(user);
+        return this.usersService.buildCurrentUserResponse(user);
     }
 
     async login(input: LoginInput): Promise<LoginResponse> {
-        const login = input.login.trim().toLowerCase();
-        const account = await this.usersService.findForAuth(login);
+        const account = await this.usersService.findForAuth(input.login);
         const valid = account
             ? await argon2.verify(account.passwordHash, input.password)
             : false;
 
         if (!account || account.user.status !== 'active' || !valid) {
-            throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS' });
+            throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
         }
 
         return this.createTokenPair(account.user);
@@ -64,7 +71,7 @@ export class AuthService {
         );
 
         if (!rotated) {
-            throw new UnauthorizedException({ code: 'INVALID_REFRESH_TOKEN' });
+            throw new UnauthorizedException(AUTH_ERRORS.INVALID_REFRESH_TOKEN);
         }
 
         return this.buildTokenPair(
@@ -82,11 +89,6 @@ export class AuthService {
         );
 
         return { loggedOut: true as const };
-    }
-
-    async recoverPassword(_input: string) {
-        // todo
-        return 'todo';
     }
 
     async changePassword(userId: string, input: ChangePasswordInput): Promise<void> {
@@ -125,6 +127,12 @@ export class AuthService {
             ),
         );
 
+        const tokenPair = await this.buildTokenPair(
+            user,
+            sessionId,
+            secret,
+        );
+
         await this.sessionsRepository.create({
             id: sessionId,
             userId: user.id,
@@ -132,7 +140,7 @@ export class AuthService {
             expiresAt: new Date(Date.now() + refreshTtlSeconds * 1000),
         });
 
-        return this.buildTokenPair(user, sessionId, secret);
+        return tokenPair;
     }
 
     private async buildTokenPair(user: UserEntity, sessionId: string, refreshSecret: string): Promise<LoginResponse> {
@@ -157,7 +165,7 @@ export class AuthService {
             || !UUID_PATTERN.test(sessionId)
             || secret.length < 32
         ) {
-            throw new UnauthorizedException({ code: 'INVALID_REFRESH_TOKEN' });
+            throw new UnauthorizedException(AUTH_ERRORS.INVALID_REFRESH_TOKEN);
         }
 
         return {

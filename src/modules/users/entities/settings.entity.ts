@@ -18,11 +18,11 @@ export class SettingsEntity {
         type: 'text',
         default: Themes.DARK,
     })
-    theme: Themes;
+    theme!: Themes;
 
     @Column({
         type: 'text',
         default: Schemes.RUBY,
     })
-    scheme: Schemes;
+    scheme!: Schemes;
 }

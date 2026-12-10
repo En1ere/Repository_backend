@@ -1,8 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
-import { DataSource, QueryFailedError, Repository } from 'typeorm';
-import { AuthCredentialsEntity } from '../auth/entities/authCredentials.entity.js';
+import {
+    DataSource,
+    In,
+    QueryFailedError,
+    Repository,
+} from 'typeorm';
+import { AuthCredentialsEntity } from '../auth/entities/auth-credentials.entity.js';
 import { UserEntity } from './entities/user.entity.js';
 import { SettingsEntity } from './entities/settings.entity.js';
 import type { UpdateSettingsInput } from './schemas/users.schemas.js';
@@ -32,8 +37,16 @@ export class UsersRepository {
         private readonly dataSource: DataSource,
     ) {}
 
-    findSettingById(userId: string): Promise<SettingsEntity | null> {
+    findSettingsByUserId(userId: string): Promise<SettingsEntity | null> {
         return this.dataSource.getRepository(SettingsEntity).findOneBy({ userId });
+    }
+
+    findSettingsByUserIds(userIds: string[]): Promise<SettingsEntity[]> {
+        if (userIds.length === 0) {
+            return Promise.resolve([]);
+        }
+
+        return this.dataSource.getRepository(SettingsEntity).findBy({ userId: In(userIds) });
     }
 
     async updateSettingsByUserInput(userId: string, input: UpdateSettingsInput): Promise<SettingsEntity | null> {
