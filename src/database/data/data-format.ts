@@ -6,7 +6,7 @@ import {
 } from '../../modules/users/entities/user.entity.js';
 import { Schemes, Themes } from '../../modules/users/types/index.js';
 
-export const DATABASE_DATA_VERSION = 4 as const;
+export const DATABASE_DATA_VERSION = 5 as const;
 
 export type ExportedUser = {
     id: string;
@@ -32,6 +32,8 @@ export type ExportedSession = {
     id: string;
     userId: string;
     sessionHash: string;
+    previousSessionHash: string | null;
+    previousValidUntil: string | null;
     expiresAt: string;
     revokedAt: string | null;
     createdAt: string;
@@ -111,6 +113,7 @@ export function parseDatabaseData(value: unknown): DatabaseData {
     );
     uniqueValues(sessions.map((item) => item.id), 'session id');
     uniqueValues(sessions.map((item) => item.sessionHash), 'session hash');
+    assertSessionLimit(sessions);
 
     const passwordRecoverySecrets = requiredArray(
         root.passwordRecoverySecrets,
@@ -213,14 +216,33 @@ function parseSession(
 ): ExportedSession {
     const path = `sessions[${index}]`;
     const item = requiredRecord(value, path);
-    return {
+    const session = {
         id: requiredUuid(item.id, `${path}.id`),
         userId: requiredUserId(item.userId, `${path}.userId`, userIds),
         sessionHash: requiredString(item.sessionHash, `${path}.sessionHash`),
+        previousSessionHash: nullableString(
+            item.previousSessionHash,
+            `${path}.previousSessionHash`,
+        ),
+        previousValidUntil: nullableDate(
+            item.previousValidUntil,
+            `${path}.previousValidUntil`,
+        ),
         expiresAt: requiredDate(item.expiresAt, `${path}.expiresAt`),
         revokedAt: nullableDate(item.revokedAt, `${path}.revokedAt`),
         createdAt: requiredDate(item.createdAt, `${path}.createdAt`),
     };
+
+    if (
+        (session.previousSessionHash === null)
+        !== (session.previousValidUntil === null)
+    ) {
+        throw new Error(
+            `${path}.previousSessionHash and previousValidUntil must both be null or both be set`,
+        );
+    }
+
+    return session;
 }
 
 function parseRecoverySecret(
@@ -346,4 +368,16 @@ function uniqueValues(values: string[], label: string): Set<string> {
     const unique = new Set(values);
     if (unique.size !== values.length) throw new Error(`Duplicate ${label}`);
     return unique;
+}
+
+function assertSessionLimit(sessions: ExportedSession[]): void {
+    const counts = new Map<string, number>();
+
+    for (const session of sessions) {
+        const count = (counts.get(session.userId) ?? 0) + 1;
+        if (count > 3) {
+            throw new Error(`More than three sessions for user ${session.userId}`);
+        }
+        counts.set(session.userId, count);
+    }
 }

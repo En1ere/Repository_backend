@@ -29,6 +29,7 @@ import {
     ApiBearerAuth,
     ApiConflictResponse,
     ApiCreatedResponse,
+    ApiForbiddenResponse,
     ApiNoContentResponse,
     ApiOkResponse,
     ApiOperation,
@@ -140,6 +141,7 @@ export class AuthController {
     @ApiNoContentResponse({ description: 'Password changed and active refresh sessions revoked' })
     @ApiBadRequestResponse({ schema: ERROR_RESPONSE_SCHEMA })
     @ApiUnauthorizedResponse({ schema: ERROR_RESPONSE_SCHEMA })
+    @ApiForbiddenResponse({ schema: ERROR_RESPONSE_SCHEMA })
     @ApiConflictResponse({ schema: ERROR_RESPONSE_SCHEMA })
     @ApiPayloadTooLargeResponse({ schema: ERROR_RESPONSE_SCHEMA })
     @ApiTooManyRequestsResponse({ schema: ERROR_RESPONSE_SCHEMA })

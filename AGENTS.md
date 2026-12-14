@@ -23,6 +23,46 @@ Validation works with Zod, Valibot, ArkType or any other Standard Schema library
 
 Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
 
+## Project code style
+
+Follow the existing structure and formatting exactly. Do not introduce a second
+style inside a touched file.
+
+- Use four spaces, single quotes, semicolons and trailing commas in multiline
+  constructs.
+- Keep one-property objects on one line with spaces inside braces. If an object
+  has two or more properties, place every property on its own line.
+- Do not add line breaks merely to make short expressions look symmetrical.
+  Keep calls, conditions and signatures compact while they remain readable.
+- Do not add explanatory comments that repeat the code. Add a comment only for
+  a non-obvious invariant, security decision or concurrency constraint that
+  cannot be expressed clearly through names and structure.
+- Use `camelCase` for variables, parameters and methods, `PascalCase` for
+  classes and types, and `UPPER_SNAKE_CASE` for module-level constants.
+- Boolean names start with `is`, `has`, `can` or `should` when applicable.
+  Method names start with a precise action verb and describe their result or
+  side effect. Avoid vague names such as `handle`, `process`, `doWork`, `data`
+  when a domain-specific name is available.
+- Repository methods describe persistence operations explicitly, for example
+  `findById`, `findActiveByUserId` or `replacePasswordAndRevokeSessions`.
+  Short names such as `create`, `rotate` and `revoke` are acceptable only when
+  the repository subject makes their meaning unambiguous. Service methods use
+  business-language names.
+- Use kebab-case file names. Keep entities, schemas, policies, repositories,
+  services, controllers and error constants in their existing module folders.
+- Controllers validate the HTTP boundary and call services. Services coordinate
+  use cases and policies. Repositories contain persistence queries and
+  transactions. Do not move SQL or business rules into controllers.
+- Use `import type` for type-only imports and keep `.js` on relative ESM
+  imports. Do not add barrel files or generic `utils` modules without a clear
+  module-level responsibility.
+- Do not add redundant `await`, temporary variables, wrappers or abstractions
+  when the direct expression is already clear. Preserve explicit transaction
+  and security boundaries even if a shorter implementation exists.
+- Before completing a code change, run `pnpm lint`, TypeScript type checking,
+  `pnpm build` and `pnpm format:check`. Do not run automatic fixes across
+  unrelated files.
+
 ## Production data: NestJS Observe
 
 This app's production telemetry - traces, errors, logs and metrics - goes to [NestJS Observe](https://observe.nestjs.com). Until `ObserveModule` is registered in `src/modules/app/app.module.ts`, nothing is sent: `npx @nestjs/observe link` sets it up in one step - it installs `@nestjs/observe`, wires it into the app, and writes the key pair (`OBSERVE_APP_KEY`, `OBSERVE_APP_SECRET`) to `.env`.

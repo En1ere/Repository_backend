@@ -19,6 +19,14 @@ const jwtAccessSecretSchema = z
         'JWT_ACCESS_SECRET must be replaced with a random secret',
     );
 
+const jwtRefreshRotationSecretSchema = z
+    .string()
+    .min(32)
+    .refine(
+        (value) => value !== 'replace-with-another-32-random-bytes',
+        'JWT_REFRESH_ROTATION_SECRET must be replaced with a random secret',
+    );
+
 const BODY_LIMIT_PATTERN = /^(\d+)(b|kb|mb)$/i;
 const MAX_BODY_SIZE_BYTES = 10 * 1024 * 1024;
 
@@ -69,6 +77,13 @@ export const envSchema = z
         JWT_ACCESS_SECRET: jwtAccessSecretSchema,
         JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive(),
         JWT_REFRESH_TTL_SECONDS: z.coerce.number().int().positive(),
+        JWT_REFRESH_ROTATION_SECRET: jwtRefreshRotationSecretSchema,
+        JWT_REFRESH_RETRY_GRACE_SECONDS: z.coerce
+            .number()
+            .int()
+            .min(1)
+            .max(60)
+            .default(10),
 
         CORS_ORIGINS: z
             .string()

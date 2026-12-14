@@ -1,4 +1,5 @@
 import {
+    Check,
     Column,
     CreateDateColumn,
     Entity,
@@ -10,7 +11,15 @@ import {
 import { UserEntity } from '../../users/entities/user.entity.js';
 
 @Entity('Session')
-@Index('session_user_idx', ['userId'])
+@Index('session_user_created_idx', [
+    'userId',
+    'createdAt',
+    'id',
+])
+@Check(
+    'CHK_session_previous_pair',
+    `("previousSessionHash" IS NULL) = ("previousValidUntil" IS NULL)`,
+)
 export class SessionEntity {
     @PrimaryColumn('uuid')
     id!: string;
@@ -31,6 +40,19 @@ export class SessionEntity {
         unique: true,
     })
     sessionHash!: string;
+
+    @Column({
+        type: 'text',
+        select: false,
+        nullable: true,
+    })
+    previousSessionHash!: string | null;
+
+    @Column({
+        type: 'timestamptz',
+        nullable: true,
+    })
+    previousValidUntil!: Date | null;
 
     @Column({ type: 'timestamptz' })
     expiresAt!: Date;

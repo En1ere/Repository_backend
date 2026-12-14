@@ -81,6 +81,13 @@ export class UsersRepository {
         return this.repository.findOneBy({ id });
     }
 
+    isActiveById(id: string): Promise<boolean> {
+        return this.repository.existsBy({
+            id,
+            status: 'active',
+        });
+    }
+
     findByLogin(login: string): Promise<UserEntity | null> {
         return this.repository.findOneBy({ login });
     }

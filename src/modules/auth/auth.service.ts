@@ -7,7 +7,12 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import {
+    createHash,
+    createHmac,
+    randomBytes,
+    randomUUID,
+} from 'node:crypto';
 import type { UserEntity } from '../users/entities/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import { SessionsRepository } from './sessions.repository.js';
@@ -58,34 +63,44 @@ export class AuthService {
             throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
         }
 
-        return this.createTokenPair(account.user);
+        return this.createTokenPair(
+            account.user,
+            account.passwordHash,
+        );
     }
 
     async refresh(rawRefreshToken: string): Promise<LoginResponse> {
-        const current = this.parseRefreshToken(rawRefreshToken);
-        const nextSecret = randomBytes(32).toString('base64url');
-        const rotated = await this.sessionsRepository.rotate(
-            current.sessionId,
-            this.hashToken(current.secret),
+        const refreshToken = this.parseRefreshToken(rawRefreshToken);
+        const nextSecret = this.deriveNextRefreshSecret(
+            refreshToken.sessionId,
+            refreshToken.secret,
+        );
+        const retryGraceSeconds = this.configService.getOrThrow<number>(
+            'JWT_REFRESH_RETRY_GRACE_SECONDS',
+        );
+        const rotatedSession = await this.sessionsRepository.rotate(
+            refreshToken.sessionId,
+            this.hashToken(refreshToken.secret),
             this.hashToken(nextSecret),
+            retryGraceSeconds,
         );
 
-        if (!rotated) {
+        if (!rotatedSession) {
             throw new UnauthorizedException(AUTH_ERRORS.INVALID_REFRESH_TOKEN);
         }
 
         return this.buildTokenPair(
-            rotated.user,
-            rotated.sessionId,
+            rotatedSession.user,
+            rotatedSession.sessionId,
             nextSecret,
         );
     }
 
     async logout(rawRefreshToken: string): Promise<LogoutResponse> {
-        const token = this.parseRefreshToken(rawRefreshToken);
+        const refreshToken = this.parseRefreshToken(rawRefreshToken);
         await this.sessionsRepository.revoke(
-            token.sessionId,
-            this.hashToken(token.secret),
+            refreshToken.sessionId,
+            this.hashToken(refreshToken.secret),
         );
 
         return { loggedOut: true as const };
@@ -118,7 +133,10 @@ export class AuthService {
         }
     }
 
-    private async createTokenPair(user: UserEntity): Promise<LoginResponse> {
+    private async createTokenPair(
+        user: UserEntity,
+        expectedPasswordHash: string,
+    ): Promise<LoginResponse> {
         const sessionId = randomUUID();
         const secret = randomBytes(32).toString('base64url');
         const refreshTtlSeconds = Number(
@@ -133,12 +151,17 @@ export class AuthService {
             secret,
         );
 
-        await this.sessionsRepository.create({
+        const created = await this.sessionsRepository.create({
             id: sessionId,
             userId: user.id,
+            expectedPasswordHash,
             sessionHash: this.hashToken(secret),
             expiresAt: new Date(Date.now() + refreshTtlSeconds * 1000),
         });
+
+        if (!created) {
+            throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
+        }
 
         return tokenPair;
     }
@@ -176,5 +199,18 @@ export class AuthService {
 
     private hashToken(token: string): string {
         return createHash('sha256').update(token).digest('hex');
+    }
+
+    private deriveNextRefreshSecret(sessionId: string, currentSecret: string): string {
+        const rotationSecret = this.configService.getOrThrow<string>(
+            'JWT_REFRESH_ROTATION_SECRET',
+        );
+
+        return createHmac('sha256', rotationSecret)
+            .update('refresh-rotation-v1\0')
+            .update(sessionId)
+            .update('\0')
+            .update(currentSecret)
+            .digest('base64url');
     }
 }

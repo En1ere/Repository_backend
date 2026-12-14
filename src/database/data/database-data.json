@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "users": [
     {
       "id": "0e1469be-b955-4132-84e8-844e08754969",
@@ -45,6 +45,8 @@
       "id": "9d4e4c0d-3984-4c12-a3e5-fe202b24398a",
       "userId": "0e1469be-b955-4132-84e8-844e08754969",
       "sessionHash": "ce5e0090f73c08ae4fbcb8f58a62c817c88ffb32934b960441dc9963c78ac353",
+      "previousSessionHash": null,
+      "previousValidUntil": null,
       "expiresAt": "2026-12-20T05:42:49.831Z",
       "revokedAt": null,
       "createdAt": "2026-11-20T05:42:49.833Z"

@@ -33,6 +33,8 @@ all current tables: `User`, `SettingsEntity`, `AuthCredentials`, `Session`,
 
 `database-data.json` contains password, session, and recovery hashes. It is
 intended only for the current development stage and development-only accounts.
+Snapshot format version 5 includes the previous refresh hash and its short
+retry window. A snapshot must not contain more than three sessions per user.
 
 The Docker Compose database is currently named `nest_rep`, while `.env.example`
 uses `repository_backend_local`. Ensure `DB_NAME` matches the database you

@@ -50,7 +50,10 @@ async function main(): Promise<void> {
                 const sessions = await manager
                     .getRepository(SessionEntity)
                     .createQueryBuilder('session')
-                    .addSelect('session.sessionHash')
+                    .addSelect([
+                        'session.sessionHash',
+                        'session.previousSessionHash',
+                    ])
                     .orderBy('session.id', 'ASC')
                     .getMany();
                 const passwordRecoverySecrets = await manager
@@ -92,6 +95,8 @@ async function main(): Promise<void> {
                         id: session.id,
                         userId: session.userId,
                         sessionHash: session.sessionHash,
+                        previousSessionHash: session.previousSessionHash,
+                        previousValidUntil: session.previousValidUntil?.toISOString() ?? null,
                         expiresAt: session.expiresAt.toISOString(),
                         revokedAt: session.revokedAt?.toISOString() ?? null,
                         createdAt: session.createdAt.toISOString(),

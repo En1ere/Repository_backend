@@ -59,6 +59,10 @@ export class UsersService {
         return this.usersRepository.findById(id);
     }
 
+    isActiveById(id: string): Promise<boolean> {
+        return this.usersRepository.isActiveById(id);
+    }
+
     getAllUsers(): Promise<UserEntity[]> {
         return this.usersRepository.getAllUsers();
     }

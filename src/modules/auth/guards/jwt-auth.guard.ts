@@ -2,6 +2,7 @@ import type { Request } from 'express';
 import {
     CanActivate,
     ExecutionContext,
+    ForbiddenException,
     Injectable,
     UnauthorizedException,
 } from '@nestjs/common';
@@ -13,6 +14,7 @@ import {
     AUTH_ERRORS,
     type AuthError,
 } from '../types/auth-errors.js';
+import { UsersService } from '../../users/users.service.js';
 
 const accessTokenPayloadSchema = z.strictObject({
     sub: z.uuid(),
@@ -33,6 +35,7 @@ export class JwtAuthGuard implements CanActivate {
     constructor(
         private readonly jwtService: JwtService,
         private readonly reflector: Reflector,
+        private readonly usersService: UsersService,
     ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -75,6 +78,14 @@ export class JwtAuthGuard implements CanActivate {
 
         if (!parsedPayload.success) {
             throw this.unauthorized(AUTH_ERRORS.INVALID_ACCESS_TOKEN);
+        }
+
+        const isActive = await this.usersService.isActiveById(
+            parsedPayload.data.sub,
+        );
+
+        if (!isActive) {
+            throw new ForbiddenException(AUTH_ERRORS.ACCOUNT_INACTIVE);
         }
 
         request.auth = { userId: parsedPayload.data.sub };

@@ -100,6 +100,9 @@ async function main(): Promise<void> {
                 await manager.getRepository(SessionEntity).insert(
                     data.sessions.map((session) => ({
                         ...session,
+                        previousValidUntil: session.previousValidUntil
+                            ? new Date(session.previousValidUntil)
+                            : null,
                         expiresAt: new Date(session.expiresAt),
                         revokedAt: session.revokedAt
                             ? new Date(session.revokedAt)

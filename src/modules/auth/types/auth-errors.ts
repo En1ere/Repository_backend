@@ -14,6 +14,11 @@ export const AUTH_ERRORS = {
         message: 'Access token is invalid',
     },
 
+    ACCOUNT_INACTIVE: {
+        code: 'ACCOUNT_INACTIVE',
+        message: 'Account is not active',
+    },
+
     INVALID_CREDENTIALS: {
         code: 'INVALID_CREDENTIALS',
         message: 'Invalid credentials',
